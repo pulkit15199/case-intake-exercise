@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import type { CatalogResponse, ExtractionOutput } from '../api/types';
 import type { Highlight } from '../utils/highlights';
 import { CaseSwitcher } from './CaseSwitcher';
@@ -9,7 +9,6 @@ import styles from './FieldsPane.module.css';
 interface Props {
   catalog: CatalogResponse;
   extraction: ExtractionOutput | null;
-  /** Called with the highlights of the selected field. */
   onHighlightsChange: (highlights: Highlight[], animKey: number) => void;
 }
 
@@ -18,6 +17,16 @@ export function FieldsPane({ catalog, extraction, onHighlightsChange }: Props) {
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [attentionFirst, setAttentionFirst] = useState(false);
   const [animKey, setAnimKey] = useState(0);
+  /** Incremented by the attention button to trigger a scroll after re-render. */
+  const [scrollTrigger, setScrollTrigger] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  /** After attentionFirst is enabled by the button, scroll to the first flagged field. */
+  useEffect(() => {
+    if (scrollTrigger === 0 || !scrollRef.current) return;
+    const first = scrollRef.current.querySelector('[data-attention="true"]');
+    first?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [scrollTrigger]);
 
   if (!extraction) {
     return (
@@ -43,7 +52,6 @@ export function FieldsPane({ catalog, extraction, onHighlightsChange }: Props) {
   const safeIndex = Math.min(activeCaseIndex, cases.length - 1);
   const activeCase = cases[safeIndex];
 
-  // Count fields needing attention in the active case
   const attentionCount = catalog.fields.filter(cf => {
     const f = activeCase.fields[cf.id];
     return f ? needsAttention(f) : false;
@@ -67,7 +75,11 @@ export function FieldsPane({ catalog, extraction, onHighlightsChange }: Props) {
     onHighlightsChange([], animKey);
   }
 
-  // Build a map: sectionId → catalog fields in that section
+  function handleAttentionClick() {
+    setAttentionFirst(true);
+    setScrollTrigger(t => t + 1);
+  }
+
   const fieldsBySection = new Map<string, typeof catalog.fields>();
   for (const section of catalog.sections) {
     fieldsBySection.set(
@@ -85,11 +97,20 @@ export function FieldsPane({ catalog, extraction, onHighlightsChange }: Props) {
       />
 
       <div className={styles.header}>
-        <span className={`${styles.attentionCount} ${attentionCount === 0 ? styles.attentionOk : ''}`}>
-          {attentionCount === 0
-            ? 'All fields look good'
-            : `${attentionCount} field${attentionCount !== 1 ? 's' : ''} need attention`}
-        </span>
+        {attentionCount === 0 ? (
+          <span className={`${styles.attentionCount} ${styles.attentionOk}`}>
+            All fields look good
+          </span>
+        ) : (
+          <button
+            type="button"
+            className={styles.attentionBtn}
+            onClick={handleAttentionClick}
+            aria-label={`Show ${attentionCount} fields needing attention first`}
+          >
+            {attentionCount} field{attentionCount !== 1 ? 's' : ''} need attention
+          </button>
+        )}
 
         <label className={styles.toggleLabel}>
           <input
@@ -101,7 +122,7 @@ export function FieldsPane({ catalog, extraction, onHighlightsChange }: Props) {
         </label>
       </div>
 
-      <div className={styles.scroll}>
+      <div className={styles.scroll} ref={scrollRef}>
         {catalog.sections.map(section => {
           const sectionFields = fieldsBySection.get(section.id) ?? [];
           if (sectionFields.length === 0) return null;

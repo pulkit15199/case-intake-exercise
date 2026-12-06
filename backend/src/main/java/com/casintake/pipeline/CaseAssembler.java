@@ -9,7 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Transforms a parsed {@link ExtractionResult} into a fully assembled {@link AssembledDocument}.
@@ -113,12 +112,31 @@ public class CaseAssembler {
             noteChunks.add(fieldResult.note());
         }
         for (String modelQuote : fieldResult.quotes()) {
-            // Reject quotes that are too short before attempting to locate them.
-            if (QuoteLocator.norm(modelQuote).length() < 3) {
-                noteChunks.add("quote too short: \"" + modelQuote + "\"");
+            String normQ = QuoteLocator.norm(modelQuote);
+            if (normQ.isEmpty()) continue;
+
+            if (normQ.length() < 3) {
+                // Quote is too short to pass the checker — try expanding it to the
+                // surrounding whitespace-separated words (at most 2 extra words,
+                // preceding word preferred).
+                Optional<Location> expanded = locator.locateExpanding(documentText, modelQuote);
+                if (expanded.isEmpty()) {
+                    noteChunks.add("quote not found: \"" + modelQuote + "\"");
+                    continue;
+                }
+                int javaStart   = Character.offsetByCodePoints(documentText, 0, expanded.get().start());
+                int javaEnd     = Character.offsetByCodePoints(documentText, 0, expanded.get().end());
+                String docSlice = documentText.substring(javaStart, javaEnd);
+                if (QuoteLocator.norm(docSlice).length() < 3) {
+                    // Could not reach minimum length within the two-word expansion budget.
+                    noteChunks.add("quote too short: \"" + modelQuote + "\"");
+                    continue;
+                }
+                provenance.add(new Provenance(docSlice, expanded.get().start(), expanded.get().end()));
                 continue;
             }
 
+            // Normal path: quote meets minimum length.
             int occurrences = locator.countOccurrences(documentText, modelQuote);
             if (occurrences > 1) {
                 noteChunks.add("quote occurs " + occurrences
@@ -131,12 +149,18 @@ public class CaseAssembler {
                 int javaEnd     = Character.offsetByCodePoints(documentText, 0, loc.get().end());
                 String docSlice = documentText.substring(javaStart, javaEnd);
                 provenance.add(new Provenance(docSlice, loc.get().start(), loc.get().end()));
+            } else {
+                noteChunks.add("quote not found: \"" + modelQuote + "\"");
             }
-            // else: quote not found — silently dropped
         }
 
         if (provenance.isEmpty()) {
-            return unknownField("no locatable quote found");
+            // Build a note that names the specific rejection reasons (too short / not found).
+            // Always prefix with the generic message so existing consumers still see it.
+            List<String> allNotes = new ArrayList<>();
+            allNotes.add("no locatable quote found");
+            allNotes.addAll(noteChunks);
+            return unknownField(String.join("; ", allNotes));
         }
 
         String combinedNote = noteChunks.isEmpty() ? null : String.join("; ", noteChunks);

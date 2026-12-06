@@ -7,10 +7,6 @@
     "case_index" : 0,
     "label" : "H.M.N.",
     "fields" : {
-      "patient_weight_kg" : {
-        "status" : "unknown",
-        "note" : "not returned by model"
-      },
       "patient_initials" : {
         "status" : "extracted",
         "value" : "HMN",

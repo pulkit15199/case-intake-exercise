@@ -1,5 +1,5 @@
-[INFO] Scanning for projects...
-[INFO] Loaded 24772 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+﻿[INFO] Scanning for projects...
+[INFO] Loaded 24779 auto-discovered prefixes for remote repository central (prefixes-central.txt)
 [INFO] 
 [INFO] ---------------------< com.casintake:case-intake >----------------------
 [INFO] Building case-intake 0.0.1-SNAPSHOT
@@ -11,73 +11,66 @@
 [INFO] Copying 1 resource from src\main\resources to target\classes
 [INFO] 
 [INFO] --- compiler:3.14.1:compile (default-compile) @ case-intake ---
-[INFO] Nothing to compile - all classes are up to date.
-[INFO] 
-[INFO] --- resources:3.3.1:testResources (default-testResources) @ case-intake ---
-[INFO] Copying 4 resources from src\test\resources to target\test-classes
-[INFO] 
-[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ case-intake ---
-[INFO] Nothing to compile - all classes are up to date.
-[INFO] 
-[INFO] --- surefire:3.5.6:test (default-test) @ case-intake ---
-[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
-[INFO] 
-[INFO] -------------------------------------------------------
-[INFO]  T E S T S
-[INFO] -------------------------------------------------------
-[INFO] Running com.casintake.CaseIntakeApplicationTests
-15:10:07.171 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.casintake.CaseIntakeApplicationTests]: CaseIntakeApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-15:10:07.724 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.casintake.CaseIntakeApplication for test class com.casintake.CaseIntakeApplicationTests
-
-  .   ____          _            __ _ _
- /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
-( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
- \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
-  '  |____| .__|_| |_|_| |_\__, | / / / /
- =========|_|==============|___/=/_/_/_/
-
- :: Spring Boot ::               (v3.5.16)
-
-2026-12-06T15:10:09.463+05:30  INFO 4324 --- [           main] c.casintake.CaseIntakeApplicationTests   : Starting CaseIntakeApplicationTests using Java 21.0.13.1 with PID 4324 (started by pulkit.jain in c:\Theragenx\case-intake-exercise\backend)
-2026-12-06T15:10:09.472+05:30  INFO 4324 --- [           main] c.casintake.CaseIntakeApplicationTests   : The following 1 profile is active: "dev"
-2026-12-06T15:10:13.118+05:30  INFO 4324 --- [           main] c.casintake.CaseIntakeApplicationTests   : Started CaseIntakeApplicationTests in 4.915 seconds (process running for 9.53)
-Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-WARNING: A Java agent has been loaded dynamically (C:\Users\pujain\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.517 s -- in com.casintake.CaseIntakeApplicationTests
-[INFO] Running com.casintake.catalog.CatalogLoaderTest
-[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.758 s -- in com.casintake.catalog.CatalogLoaderTest
-[INFO] Running com.casintake.llm.GeminiLanguageModelTest
-2026-12-06T15:10:17.833+05:30  WARN 4324 --- [           main] com.casintake.llm.GeminiLanguageModel    : First 429 from Gemini (complete body): {"error":{"status":"RESOURCE_EXHAUSTED"}}
-[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.319 s -- in com.casintake.llm.GeminiLanguageModelTest
-[INFO] Running com.casintake.llm.LanguageModelTest
-[WARNING] Tests run: 11, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.957 s -- in com.casintake.llm.LanguageModelTest
-[INFO] Running com.casintake.llm.RetryingLanguageModelTest
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.097 s -- in com.casintake.llm.RetryingLanguageModelTest
-[INFO] Running com.casintake.pipeline.AssemblerWriterTest
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.108 s -- in com.casintake.pipeline.AssemblerWriterTest
-[INFO] Running com.casintake.pipeline.PipelineRunnerTest
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.997 s -- in com.casintake.pipeline.PipelineRunnerTest
-[INFO] Running com.casintake.pipeline.ProduceD01OutputTest
-Written: c:\Theragenx\case-intake-exercise\out\D01.json
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.casintake.pipeline.ProduceD01OutputTest
-[INFO] Running com.casintake.pipeline.PromptBuilderTest
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in com.casintake.pipeline.PromptBuilderTest
-[INFO] Running com.casintake.pipeline.QuoteLocatorTest
-[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in com.casintake.pipeline.QuoteLocatorTest
-[INFO] Running com.casintake.pipeline.ResponseParserTest
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.casintake.pipeline.ResponseParserTest
-[INFO] 
-[INFO] Results:
-[INFO] 
-[INFO] Tests run: 138, Failures: 0, Errors: 0, Skipped: 1
-[INFO] 
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 56 source files with javac [debug parameters release 21] to target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,18] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,45] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,29] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,31] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,33] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,34] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,58] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,21] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,45] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,16] invalid method declaration; return type required
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,57] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[186,12] unnamed classes are a preview feature and are disabled by default.
+  (use --enable-preview to enable unnamed classes)
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[364,1] class, interface, enum, or record expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[1,1] unnamed class should not have package declaration
+[INFO] 20 errors 
+[INFO] -------------------------------------------------------------
 [INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
+[ERROR] BUILD FAILURE
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  24.780 s
-[INFO] Finished at: 2026-12-06T15:10:21+05:30
+[INFO] Total time:  2.341 s
+[INFO] Finished at: 2026-12-07T01:28:49+05:30
 [INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:compile (default-compile) on project case-intake: Compilation failure: Compilation failure: 
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,18] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,45] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,29] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,31] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,33] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,34] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,58] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,21] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,45] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,16] invalid method declaration; return type required
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,57] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[186,12] unnamed classes are a preview feature and are disabled by default.
+[ERROR]   (use --enable-preview to enable unnamed classes)
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[364,1] class, interface, enum, or record expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[1,1] unnamed class should not have package declaration
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,9 +1,365 @@
 
  RUN  v5.1.2 C:/Theragenx/case-intake-exercise/frontend
 
+ ✓ src/components/HighlightedText.test.tsx > HighlightedText > renders plain text with no highlights 38ms
+ ✓ src/components/HighlightedText.test.tsx > HighlightedText > wraps highlighted range in a <mark> element 8ms
+ ✓ src/components/HighlightedText.test.tsx > HighlightedText > renders both highlighted and plain segments 5ms
+ ✓ src/components/HighlightedText.test.tsx > HighlightedText > calls onFirstHighlight with the first mark element 3ms
+ ✓ src/components/HighlightedText.test.tsx > HighlightedText > calls onFirstHighlight with null when no highlights 7ms
+ ✓ src/components/HighlightedText.test.tsx > HighlightedText > handles emoji without splitting the codepoint 3ms
+ ✓ src/components/FieldControl.test.tsx > formatDate > formats 2026-03-02 as an unambiguous date containing the month name 33ms
+ ✓ src/components/FieldControl.test.tsx > formatDate > formats 2026-12-25 as a December date 1ms
+ ✓ src/components/FieldControl.test.tsx > formatDate > never produces the ambiguous MM/DD/YYYY or DD/MM/YYYY pattern 1ms
+ ✓ src/components/FieldControl.test.tsx > formatDate > returns empty string for empty input 1ms
+ ✓ src/components/FieldControl.test.tsx > formatDate > returns the original string for an unparseable value 0ms
+ ✓ src/components/FieldControl.test.tsx > FieldControl — date type > shows the formatted date text, not the raw ISO string 52ms
+ ✓ src/components/FieldControl.test.tsx > FieldControl — date type > shows "(no date)" for an empty value 23ms
+ ✓ src/components/FieldControl.test.tsx > FieldControl — date type > renders a <span>, not an <input type="date"> 8ms
+ ✓ src/components/NoCasesState.test.tsx > NoCasesState > shows the main heading 152ms
+ ✓ src/components/NoCasesState.test.tsx > NoCasesState > tells the reviewer the document text is still visible 8ms
+ ✓ src/components/NoCasesState.test.tsx > NoCasesState > renders each flag as a list item 19ms
+ ✓ src/components/NoCasesState.test.tsx > NoCasesState > hides the flags section entirely when flags is empty 10ms
+ ✓ src/components/NoCasesState.test.tsx > NoCasesState > shows a flags section heading when flags are present 14ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — no extraction > shows "no extraction output" message when extraction is null 80ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — no extraction > tells the user how to generate extraction 6ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — quote preview > shows the provenance quote text for extracted fields 93ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — no cases > shows the NoCasesState heading when cases array is empty 149ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — no cases > renders the extraction flags 7ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — attention button > renders a button when there are attention-needed fields 26ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — attention button > shows the count in the button text 13ms
+ × src/components/FieldsPane.test.tsx > FieldsPane — attention button > enables the attention-first toggle when the button is clicked 37ms
+   → first?.scrollIntoView is not a function
+ ✓ src/components/FieldRow.test.tsx > FieldRow — quote preview > renders a "Jump to source" button when provenance is present 229ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — quote preview > does not render a jump button when there is no provenance 12ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — quote preview > does not render a jump button for unknown fields 7ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — quote preview > Jump button calls onSelect when clicked 18ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — quote preview > Jump button click does not bubble to trigger a double-select 10ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — quote preview > renders a title attribute with the full quote text for hover 15ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — data-attention > sets data-attention="true" when isAttention is true 6ms
+ ✓ src/components/FieldRow.test.tsx > FieldRow — data-attention > omits data-attention when isAttention is false 7ms
+ ✓ src/components/ErrorState.test.tsx > ErrorState > shows "Could not load <label>" in the heading 45ms
+ ✓ src/components/ErrorState.test.tsx > ErrorState > shows the error message 6ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — attention button > shows "All fields look good" when every field is extracted with high confidence 23ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — with cases > renders the catalog field label 10ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — with cases > renders the section heading 25ms
+ ✓ src/components/FieldsPane.test.tsx > FieldsPane — with cases > shows "All fields look good" when no attention-needed fields exist 8ms
+ × src/components/FieldsPane.test.tsx > FieldsPane — with cases > calls onHighlightsChange with provenance when a field row is clicked 21ms
+   → Found multiple elements with the role "button" and name `/patient initials/i`
 
- Test Files  3 passed (3)
-      Tests  21 passed (21)
-   Start at  00:50:39
-   Duration  2.97s (environment 85%, setup 11%, import 2%, tests 1%, transform 1%)
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-label[39m=[32m"Patient initials: extracted"[39m
+  [33maria-pressed[39m=[32m"false"[39m
+  [33mclass[39m=[32m"_row_55c571"[39m
+  [33mrole[39m=[32m"button"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"_top_55c571"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"_label_55c571"[39m
+    [36m>[39m
+      [0mPatient initials[0m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"_badges_55c571"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"_badge_4cbbc7 _extracted_4cbbc7"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"_icon_4cbbc7"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"12"[39m
+            [33mviewBox[39m=[32m"0 0 12 12"[39m
+            [33mwidth[39m=[32m"12"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M2 6.5L4.5 9L10 3"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</span>[39m
+        [36m<span>[39m
+          [0mExtracted[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"_badge_277e06 _high_277e06"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"_icon_277e06"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mfocusable[39m=[32m"false"[39m
+            [33mheight[39m=[32m"10"[39m
+            [33mviewBox[39m=[32m"0 0 10 10"[39m
+            [33mwidth[39m=[32m"10"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"5"[39m
+              [33mcy[39m=[32m"5"[39m
+              [33mfill[39m=[32m"currentColor"[39m
+              [33mr[39m=[32m"4.5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</span>[39m
+        [36m<span>[39m
+          [0mHigh[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"_value_55c571"[39m
+  [36m>[39m
+    [36m<input[39m
+      [33maria-label[39m=[32m"Patient initials"[39m
+      [33mclass[39m=[32m"_readOnly_3949fc"[39m
+      [33mreadonly[39m=[32m""[39m
+      [33mtype[39m=[32m"text"[39m
+      [33mvalue[39m=[32m"MK"[39m
+    [36m/>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"_quotePreview_55c571"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"_quoteText_55c571"[39m
+      [33mtitle[39m=[32m"\"Mrs M.K\""[39m
+    [36m>[39m
+      [36m<span>[39m
+        [0m“[0m
+        [0mMrs M.K[0m
+        [0m”[0m
+      [36m</span>[39m
+    [36m</span>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Jump to source for Patient initials"[39m
+      [33mclass[39m=[32m"_jumpBtn_55c571"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0m↩ Jump[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<button[39m
+  [33maria-label[39m=[32m"Jump to source for Patient initials"[39m
+  [33mclass[39m=[32m"_jumpBtn_55c571"[39m
+  [33mtype[39m=[32m"button"[39m
+[36m>[39m
+  [0m↩ Jump[0m
+[36m</button>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Field extraction"[39m
+      [33mclass[39m=[32m"_pane_4fe8a3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"_header_4fe8a3"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"_attentionCount_4fe8a3 _attentionOk_4fe8a3"[39m
+        [36m>[39m
+          [0mAll fields look good[0m
+        [36m</span>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"_toggleLabel_4fe8a3"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33mtype[39m=[32m"checkbox"[39m
+          [36m/>[39m
+          [0mNeeds attention first[0m
+        [36m</label>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"_scroll_4fe8a3"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33mclass[39m=[32m"_section_f28c31"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"_heading_f28c31"[39m
+          [36m>[39m
+            [0mPatient[0m
+          [36m</h3>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"_rows_f28c31"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Patient initials: extracted"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"_row_55c571"[39m
+              [33mrole[39m=[32m"button"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"_top_55c571"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"_label_55c571"[39m
+                [36m>[39m
+                  [0mPatient initials[0m
+                [36m</span>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"_badges_55c571"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"_badge_4cbbc7 _extracted_4cbbc7"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"_icon_4cbbc7"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mfocusable[39m=[32m"false"[39m
+                        [33mheight[39m=[32m"12"[39m
+                        [33mviewBox[39m=[32m"0 0 12 12"[39m
+                        [33mwidth[39m=[32m"12"[39m
+                      [36m>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M2 6.5L4.5 9L10 3"[39m
+                          [33mstroke[39m=[32m"currentColor"[39m
+                          [33mstroke-linecap[39m=[32m"round"[39m
+                          [33mstroke-linejoin[39m=[32m"round"[39m
+                          [33mstroke-width[39m=[32m"2"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                    [36m</span>[39m
+                    [36m<span>[39m
+                      [0mExtracted[0m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"_badge_277e06 _high_277e06"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"_icon_277e06"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mfocusable[39m=[32m"false"[39m
+                        [33mheight[39m=[32m"10"[39m
+                        [33mviewBox[39m=[32m"0 0 10 10"[39m
+                        [33mwidth[39m=[32m"10"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"5"[39m
+                          [33mcy[39m=[32m"5"[39m
+                          [33mfill[39m=[32m"currentColor"[39m
+                          [33mr[39m=[32m"4.5"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                    [36m</span>[39m
+                    [36m<span>[39m
+                      [0mHigh[0m
+                    [36m</span>[39m
+                  [36m</span>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"_value_55c571"[39m
+              [36m>[39m
+                [36m<input[39m
+                  [33maria-label[39m=[32m"Patient initials"[39m
+                  [33mclass[39m=[32m"_readOnly_3949fc"[39m
+                  [33mreadonly[39m=[32m""[39m
+                  [33mtype[39m=[32m"text"[39m
+                  [33mvalue[39m=[32m"MK"[39m
+                [36m/>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"_quotePreview_55c571"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"_quoteText_55c571"[39m
+                  [33mtitle[39m=[32m"\"Mrs M.K\""[39m
+                [36m>[39m
+                  [36m<span>[39m
+                    [0m“[0m
+                    [0mMrs M.K[0m
+                    [0m”[0m
+                  [36m</span>[39m
+                [36m</span>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Jump to source for Patient initials"[39m
+                  [33mclass[39m=[32m"_jumpBtn_55c571"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0m↩ Jump[0m
+                [36m</button>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+      [36m<footer[39m
+        [33mclass[39m=[32m"_model_4fe8a3"[39m
+      [36m>[39m
+        [0mModel: [0m
+        [0mtest-model[0m
+      [36m</footer>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ✓ src/components/ErrorState.test.tsx > ErrorState > renders a Retry button 94ms
+ ✓ src/components/ErrorState.test.tsx > ErrorState > calls onRetry when Retry is clicked 62ms
+ ✓ src/components/ErrorState.test.tsx > ErrorState > uses role="alert" so screen readers announce the error 4ms
+ ✓ src/App.test.tsx > App — loading state > shows a loading skeleton while catalog and document list are fetching 114ms
+ ✓ src/App.test.tsx > App — catalog error > shows an error message for the catalog 27ms
+ ✓ src/App.test.tsx > App — catalog error > shows the raw error text 14ms
+ ✓ src/App.test.tsx > App — catalog error > renders a Retry button 47ms
+ ✓ src/App.test.tsx > App — catalog error > re-fetches catalog when Retry is clicked 48ms
+ ✓ src/App.test.tsx > App — document list error > shows an error message for the document list 15ms
+ ✓ src/App.test.tsx > App — document list error > shows a Retry button for the document list error 16ms
+ ✓ src/App.test.tsx > App — empty document list > shows the empty state when documents array is empty 19ms
+ ✓ src/App.test.tsx > App — empty document list > hints the user to add .txt files 16ms
+ ✓ src/App.test.tsx > App — document loaded > renders the document selector in the top bar 22ms
+ ✓ src/App.test.tsx > App — document loaded > shows the document title in the selector option 15ms
+ ✓ src/App.test.tsx > App — document loaded > renders the document text in the left pane 30ms
+ ✓ src/utils/highlights.test.ts > buildSegments > returns empty array for empty text 4ms
+ ✓ src/utils/highlights.test.ts > buildSegments > returns single plain segment when no highlights 2ms
+ ✓ src/utils/highlights.test.ts > buildSegments > highlights a middle range 2ms
+ ✓ src/utils/highlights.test.ts > buildSegments > highlights the full string 1ms
+ ✓ src/utils/highlights.test.ts > buildSegments > highlights at the start 1ms
+ ✓ src/utils/highlights.test.ts > buildSegments > merges adjacent highlight ranges 1ms
+ ✓ src/utils/highlights.test.ts > buildSegments > merges overlapping highlight ranges 1ms
+ ✓ src/utils/highlights.test.ts > buildSegments > handles multi-codepoint emoji correctly (BMP surrogates) 0ms
+ ✓ src/utils/highlights.test.ts > buildSegments > clamps out-of-range highlight to text bounds 0ms
+ ✓ src/utils/highlights.test.ts > buildSegments > ignores a zero-length highlight 0ms
+ ✓ src/utils/highlights.test.ts > buildSegments > handles multiple non-adjacent highlights 0ms
+ ✓ src/components/StatusBadge.test.tsx > StatusBadge > shows "Extracted" text for extracted status 29ms
+ ✓ src/components/StatusBadge.test.tsx > StatusBadge > shows "Unknown" text for unknown status 6ms
+ ✓ src/components/StatusBadge.test.tsx > StatusBadge > shows "Conflict" text for conflict status 4ms
+ ✓ src/components/StatusBadge.test.tsx > StatusBadge > renders an icon alongside the text label (not colour only) 4ms
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  2 failed | 70 passed (72)
+   Start at  01:49:38
+   Duration  11.93s (environment 71%, setup 18%, import 4%, tests 3%, transform 3%, worker 1%)
+
+Environment  jsdom was created 9 times · 40.28s total, 71% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
 

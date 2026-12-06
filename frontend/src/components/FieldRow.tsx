@@ -8,13 +8,15 @@ interface Props {
   catalogField: CatalogField;
   field: CaseField;
   isSelected: boolean;
+  /** True when this field has a status or confidence that needs reviewer attention. */
+  isAttention: boolean;
   onSelect: () => void;
 }
 
-export function FieldRow({ catalogField, field, isSelected, onSelect }: Props) {
+export function FieldRow({ catalogField, field, isSelected, isAttention, onSelect }: Props) {
   const cls = [
     styles.row,
-    isSelected       ? styles.rowSelected : '',
+    isSelected            ? styles.rowSelected : '',
     field.status === 'unknown'  ? styles.rowUnknown  : '',
     field.status === 'conflict' ? styles.rowConflict : '',
   ].filter(Boolean).join(' ');
@@ -28,6 +30,7 @@ export function FieldRow({ catalogField, field, isSelected, onSelect }: Props) {
       tabIndex={0}
       aria-pressed={isSelected}
       aria-label={`${catalogField.label}: ${field.status}`}
+      data-attention={isAttention ? 'true' : undefined}
     >
       {/* Top row: label + badges */}
       <div className={styles.top}>
@@ -44,6 +47,31 @@ export function FieldRow({ catalogField, field, isSelected, onSelect }: Props) {
       {field.status === 'extracted' && (
         <div className={styles.value}>
           <FieldControl field={catalogField} value={field.value} />
+        </div>
+      )}
+
+      {/* Quote preview with Jump-to-source button */}
+      {field.status === 'extracted' && field.provenance.length > 0 && (
+        <div className={styles.quotePreview}>
+          <span
+            className={styles.quoteText}
+            title={field.provenance.map(p => `"${p.quote}"`).join(' · ')}
+          >
+            {field.provenance.map((p, i) => (
+              <span key={i}>
+                {i > 0 && <span className={styles.quoteSep}> · </span>}
+                &ldquo;{p.quote}&rdquo;
+              </span>
+            ))}
+          </span>
+          <button
+            type="button"
+            className={styles.jumpBtn}
+            onClick={e => { e.stopPropagation(); onSelect(); }}
+            aria-label={`Jump to source for ${catalogField.label}`}
+          >
+            ↩ Jump
+          </button>
         </div>
       )}
 

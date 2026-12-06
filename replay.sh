@@ -50,7 +50,7 @@ CATALOG="$(_abspath "${1:-$REPO/catalog/field_catalog.json}")"
 # ---------------------------------------------------------------------------
 # Locate the fat jar produced by spring-boot-maven-plugin.
 # ---------------------------------------------------------------------------
-JAR_GLOB=( "$REPO/backend/target/"case-intake-*.jar )
+JAR_GLOB=( "$REPO/backend/target/"case-intake-*-exec.jar )
 JAR="${JAR_GLOB[0]}"
 if [[ ! -f "$JAR" ]]; then
     echo "error: jar not found in $REPO/backend/target/" >&2

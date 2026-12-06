@@ -7,19 +7,26 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: var(--space-1) var(--space-2);
-  /* Read-only: no pointer change, no highlight */
   cursor: default;
   pointer-events: none;
-  /* Width: fit content up to a reasonable max */
   width: auto;
   max-width: 28ch;
   min-width: 6ch;
 }
 
-/* Empty read-only input (extracted empty value) */
-.readOnlyEmpty {
-  color: var(--color-text-subtle);
-  font-style: italic;
+/* Date field: input + formatted label side by side */
+.dateWrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Date formatted display (e.g. "2 Mar 2026") */
+.dateDisplay {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Chip list for coded_multi and string_list */
@@ -43,7 +50,7 @@
   white-space: nowrap;
 }
 
-/* "none" placeholder for empty lists */
+/* "none" / "(empty)" / "(no date)" placeholder text */
 .empty {
   font-size: var(--text-xs);
   color: var(--color-text-subtle);

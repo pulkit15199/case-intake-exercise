@@ -7,10 +7,6 @@
     "case_index" : 0,
     "label" : "Mrs P.R.D.",
     "fields" : {
-      "patient_weight_kg" : {
-        "status" : "unknown",
-        "note" : "not returned by model"
-      },
       "patient_initials" : {
         "status" : "extracted",
         "value" : "PRD",
@@ -67,8 +63,14 @@
         } ]
       },
       "suspect_drug_dose_unit" : {
-        "status" : "unknown",
-        "note" : "no locatable quote found"
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "50 mg",
+          "start" : 453,
+          "end" : 458
+        } ]
       },
       "suspect_drug_route" : {
         "status" : "extracted",
@@ -184,10 +186,6 @@
     "case_index" : 1,
     "label" : "Baby R.D.",
     "fields" : {
-      "patient_weight_kg" : {
-        "status" : "unknown",
-        "note" : "not returned by model"
-      },
       "patient_initials" : {
         "status" : "extracted",
         "value" : "RD",

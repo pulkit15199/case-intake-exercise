@@ -29,7 +29,7 @@ export default function App() {
     [selectedDocId],
   );
   const { state: docState, retry: retryDoc } = useApi(
-    `doc:${selectedDocId ?? ''}`,
+    selectedDocId ? `doc:${selectedDocId}` : null,
     docFetcher,
   );
 

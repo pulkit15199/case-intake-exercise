@@ -32,6 +32,147 @@ public class QuoteLocator {
     // ── public API ────────────────────────────────────────────────────────────
 
     /**
+     * Locates {@code quote} in {@code documentText} and, when the normalized
+     * quote is shorter than the minimum length, tries to expand the matched span
+     * outward by up to two neighbouring whitespace-separated words (preceding
+     * word preferred) until the result meets the minimum length.
+     *
+     * <p>Returns {@link java.util.Optional#empty()} only when the original quote
+     * cannot be found in the document at all.  <em>Never</em> expands a quote
+     * that was not found.
+     */
+    public Optional<Location> locateExpanding(String documentText, String quote) {
+        if (quote == null || quote.isBlank()) return Optional.empty();
+        String normQuote = norm(quote);
+        if (normQuote.isEmpty()) return Optional.empty();
+
+        NormResult doc = buildNormDoc(documentText);
+        int found = doc.text().indexOf(normQuote);
+        if (found < 0) return Optional.empty();         // not found — never expand
+
+        Optional<Location> rawLoc = spanToLocation(
+                documentText, doc.indexMap(), found, normQuote.length(), normQuote);
+        if (rawLoc.isEmpty()) return Optional.empty();
+
+        if (normQuote.length() >= 3) {
+            return rawLoc;                               // normal length — no expansion
+        }
+
+        // Quote is too short; try expanding by at most 2 extra words, preceding first.
+        return expandSpan(documentText, rawLoc.get(), 2);
+    }
+
+    /**
+     * Expands {@code location} in {@code documentText} by adding up to
+     * {@code maxWords} neighbouring whitespace-separated words, trying the
+     * word immediately before the span first.  Returns the expanded location
+     * (trimmed), or the original location if no neighbouring word is available.
+     * Package-private so unit tests can call it directly.
+     */
+    Optional<Location> expandSpan(String documentText, Location location, int maxWords) {
+        int javaStart = Character.offsetByCodePoints(documentText, 0, location.start());
+        int javaEnd   = Character.offsetByCodePoints(documentText, 0, location.end());
+
+        int newStart  = javaStart;
+        int newEnd    = javaEnd;
+        int remaining = maxWords;
+
+        // Preference: preceding word
+        if (remaining > 0) {
+            int prevStart = findPrecedingWordStart(documentText, javaStart);
+            if (prevStart >= 0) {
+                newStart = prevStart;
+                remaining--;
+                if (norm(documentText.substring(newStart, newEnd)).length() >= 3) {
+                    return toCodePointLocation(documentText, newStart, newEnd);
+                }
+            }
+        }
+
+        // Still too short — also try the word after the span
+        if (remaining > 0) {
+            int nextEnd = findFollowingWordEnd(documentText, javaEnd);
+            if (nextEnd > javaEnd) {
+                newEnd = nextEnd;
+            }
+        }
+
+        return toCodePointLocation(documentText, newStart, newEnd);
+    }
+
+    /**
+     * Returns the Java-char index of the start of the word immediately before
+     * {@code javaPos} in {@code text} (scanning back past any whitespace first).
+     * Returns -1 when there is no word before {@code javaPos}.
+     */
+    private static int findPrecedingWordStart(String text, int javaPos) {
+        int pos = javaPos;
+        // Step 1: skip whitespace backward
+        while (pos > 0) {
+            int cp = text.codePointBefore(pos);
+            if (!isPythonSpace(cp)) break;
+            pos -= Character.charCount(cp);
+        }
+        if (pos == 0) return -1;      // only whitespace (or nothing) before javaPos
+        // Step 2: scan backward over non-whitespace to reach the word's start
+        while (pos > 0) {
+            int cp = text.codePointBefore(pos);
+            if (isPythonSpace(cp)) break;
+            pos -= Character.charCount(cp);
+        }
+        return pos;
+    }
+
+    /**
+     * Returns the Java-char index one past the end of the word immediately after
+     * {@code javaPos} in {@code text} (scanning forward past any whitespace first).
+     * Returns {@code javaPos} when there is no following word.
+     */
+    private static int findFollowingWordEnd(String text, int javaPos) {
+        int pos = javaPos;
+        // Step 1: skip whitespace forward
+        while (pos < text.length()) {
+            int cp = text.codePointAt(pos);
+            if (!isPythonSpace(cp)) break;
+            pos += Character.charCount(cp);
+        }
+        if (pos == text.length()) return javaPos;   // only whitespace (or nothing) after
+        // Step 2: scan forward over non-whitespace to reach the word's end
+        while (pos < text.length()) {
+            int cp = text.codePointAt(pos);
+            if (isPythonSpace(cp)) break;
+            pos += Character.charCount(cp);
+        }
+        return pos;
+    }
+
+    /**
+     * Converts raw Java-char indexes to a {@link Location} with Unicode
+     * code-point offsets, trimming any leading/trailing whitespace.
+     * Returns empty if the trimmed span is empty.
+     */
+    private Optional<Location> toCodePointLocation(String text, int javaStart, int javaEnd) {
+        int start = javaStart;
+        int end   = javaEnd;
+        while (start < end && isPythonSpace(text.codePointAt(start))) {
+            start += Character.charCount(text.codePointAt(start));
+        }
+        while (end > start) {
+            int cp = text.codePointBefore(end);
+            if (!isPythonSpace(cp)) break;
+            end -= Character.charCount(cp);
+        }
+        // Strip trailing '.' characters — mirrors norm()'s rstrip('.')
+        while (end > start && text.codePointBefore(end) == '.') {
+            end--;   // '.' is always one char
+        }
+        if (start >= end) return Optional.empty();
+        int cpStart = Character.codePointCount(text, 0, start);
+        int cpEnd   = cpStart + Character.codePointCount(text, start, end);
+        return Optional.of(new Location(cpStart, cpEnd));
+    }
+
+    /**
      * Locates {@code quote} inside {@code documentText} and returns its span as
      * Unicode code-point offsets, or empty if the quote cannot be located or is too short.
      */

@@ -19,8 +19,10 @@
 
   /* ── Text ── */
   --color-text:         #0f172a;
-  --color-text-muted:   #64748b;
-  --color-text-subtle:  #94a3b8;
+  /* 7.5:1 on white — WCAG AA ✓ */
+  --color-text-muted:   #475569;
+  /* 4.9:1 on white — WCAG AA ✓ for ≥12px text */
+  --color-text-subtle:  #5c6b7a;
 
   /* ── Status: extracted ── */
   --color-extracted:    #15803d;

@@ -140,6 +140,78 @@ class AssemblerWriterTest {
         assertThat(fieldNode.has("provenance")).isFalse();
     }
 
+    // ── short quote expands to neighbouring word ─────────────────────────────
+
+    @Test
+    void shortQuote_expandsToPrecedingWord_fieldBecomesExtracted(@TempDir Path outDir) throws Exception {
+        // "mg" (2 chars) is in MINI_DOC as "50 mg" — it must expand to the preceding word
+        // MINI_DOC = "The patient received alpha treatment and was aged 42 and had condition beta."
+        // We need a doc that actually contains "mg" preceded by a number.
+        String mgDoc = "Patient received 500 mg of the compound.";
+        //                              ^ "500 mg" at [17,23)
+
+        Map<String, FieldResult> allFields = new java.util.LinkedHashMap<>();
+        for (var cf : MINI.fields()) {
+            allFields.put(cf.id(), cf.id().equals("str_field")
+                    ? new FieldResult(FieldStatus.EXTRACTED, new TextNode("mg"), "high",
+                            List.of("mg"), null)       // ← short quote
+                    : new FieldResult(FieldStatus.UNKNOWN, null, null, List.of(), null));
+        }
+        ExtractionResult parsed = new ExtractionResult(List.of(),
+                List.of(new CaseResult(0, null, allFields)));
+
+        AssembledDocument doc = new CaseAssembler(MINI, mgDoc).assemble("TEST", parsed, "m");
+        new OutputWriter(outDir).write(doc, MINI);
+
+        JsonNode fieldNode = readField(outDir, "str_field");
+
+        // Field must be extracted, not unknown
+        assertThat(fieldNode.path("status").asText()).isEqualTo("extracted");
+
+        // Provenance must use the expanded quote "500 mg", not the bare "mg"
+        String quote = fieldNode.path("provenance").get(0).path("quote").asText();
+        assertThat(quote).isEqualTo("500 mg");
+    }
+
+    @Test
+    void shortQuoteNotInDocument_fieldBecomesUnknownWithSpecificNote(@TempDir Path outDir) throws Exception {
+        // "xy" (2 chars) is not in MINI_DOC → cannot expand → unknown with note
+        Map<String, FieldResult> allFields = new java.util.LinkedHashMap<>();
+        for (var cf : MINI.fields()) {
+            allFields.put(cf.id(), cf.id().equals("str_field")
+                    ? new FieldResult(FieldStatus.EXTRACTED, new TextNode("xy"), "high",
+                            List.of("xy"), null)
+                    : new FieldResult(FieldStatus.UNKNOWN, null, null, List.of(), null));
+        }
+        ExtractionResult parsed = new ExtractionResult(List.of(),
+                List.of(new CaseResult(0, null, allFields)));
+
+        AssembledDocument doc = new CaseAssembler(MINI, MINI_DOC).assemble("TEST", parsed, "m");
+        new OutputWriter(outDir).write(doc, MINI);
+
+        JsonNode fieldNode = readField(outDir, "str_field");
+        assertThat(fieldNode.path("status").asText()).isEqualTo("unknown");
+        // Note must name the rejected quote and say "not found"
+        assertThat(fieldNode.path("note").asText()).contains("quote not found");
+        assertThat(fieldNode.path("note").asText()).contains("\"xy\"");
+    }
+
+    @Test
+    void longQuoteNotInDocument_noteNowSaysNotFound(@TempDir Path outDir) throws Exception {
+        // Previously the not-found quote was silently dropped. Now it must be named.
+        ExtractionResult parsed = singleFieldResult("str_field",
+                new FieldResult(FieldStatus.EXTRACTED, new TextNode("some value"), "high",
+                        List.of("nothing here at all in document"), null));
+
+        AssembledDocument doc = assemble(parsed, outDir);
+        JsonNode fieldNode = readField(outDir, "str_field");
+
+        assertThat(fieldNode.path("status").asText()).isEqualTo("unknown");
+        // Both the generic summary AND the specific reason must appear
+        assertThat(fieldNode.path("note").asText()).contains("no locatable quote");
+        assertThat(fieldNode.path("note").asText()).contains("quote not found");
+    }
+
     // ── quote not in document → unknown ──────────────────────────────────────
 
     @Test
@@ -153,7 +225,9 @@ class AssemblerWriterTest {
         JsonNode fieldNode = readField(outDir, "str_field");
 
         assertThat(fieldNode.path("status").asText()).isEqualTo("unknown");
+        // Generic summary present, and specific reason names the quote
         assertThat(fieldNode.path("note").asText()).contains("no locatable quote");
+        assertThat(fieldNode.path("note").asText()).contains("quote not found");
     }
 
     // ── missing confidence → unknown ──────────────────────────────────────────

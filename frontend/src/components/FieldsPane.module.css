@@ -30,6 +30,33 @@
   color: var(--color-extracted);
 }
 
+/* Clickable attention button — same visual weight as the span, but actionable */
+.attentionBtn {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-conflict);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+
+.attentionBtn:hover {
+  text-decoration-style: solid;
+  color: color-mix(in srgb, var(--color-conflict) 85%, #000 15%);
+}
+
+.attentionBtn:focus-visible {
+  outline: 2px solid var(--color-conflict);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
 /* Toggle label */
 .toggleLabel {
   display: inline-flex;

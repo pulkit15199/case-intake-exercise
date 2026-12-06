@@ -38,6 +38,12 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- Output the fat (executable) jar as case-intake-...-exec.jar so the
+					     repackage step does not need to rename the thin jar — which fails on
+					     Windows when antivirus software holds a lock on the newly written file. -->
+					<classifier>exec</classifier>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

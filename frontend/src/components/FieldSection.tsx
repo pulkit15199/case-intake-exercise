@@ -67,6 +67,7 @@ export function FieldSection({
               catalogField={cf}
               field={field}
               isSelected={selectedFieldId === cf.id}
+              isAttention={needsAttention(field)}
               onSelect={() => onSelectField(cf.id)}
             />
           );

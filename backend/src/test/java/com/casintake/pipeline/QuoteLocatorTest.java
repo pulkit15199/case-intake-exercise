@@ -207,6 +207,106 @@ class QuoteLocatorTest {
         assertThat(startCrlf).isEqualTo(startLf + 1);
     }
 
+    // ── locateExpanding() — short quotes ─────────────────────────────────────
+
+    @Test
+    void locateExpanding_shortQuoteNotFound_returnsEmpty() {
+        // "xy" is not in the document, so expansion must not be attempted
+        assertThat(locator.locateExpanding("Patient took amoxicillin 500 mg.", "xy")).isEmpty();
+    }
+
+    @Test
+    void locateExpanding_normalQuote_behavesLikeLocate() {
+        // Quote >= 3 chars → delegates to locate
+        Location via_locate    = locator.locate(   "Patient took amoxicillin.", "amoxicillin").orElseThrow();
+        Location via_expanding = locator.locateExpanding("Patient took amoxicillin.", "amoxicillin").orElseThrow();
+        assertThat(via_expanding.start()).isEqualTo(via_locate.start());
+        assertThat(via_expanding.end()).isEqualTo(via_locate.end());
+    }
+
+    @Test
+    void locateExpanding_mg_expandsToPrecedingWord_50mg() {
+        // "mg" (2 chars) is found → expand left to include "50" → "50 mg"
+        String doc = "She took 50 mg daily.";
+        //            01234567890123456789
+        //            "50 mg" at [9, 14)
+        Location loc = locator.locateExpanding(doc, "mg").orElseThrow();
+        int javaStart = Character.offsetByCodePoints(doc, 0, loc.start());
+        int javaEnd   = Character.offsetByCodePoints(doc, 0, loc.end());
+        assertThat(doc.substring(javaStart, javaEnd)).isEqualTo("50 mg");
+    }
+
+    @Test
+    void locateExpanding_shortAtStartOfDocument_expandsToFollowingWord() {
+        // No preceding word; must fall back to following word
+        String doc = "mg daily.";
+        //            "mg" at [0, 2); no preceding word → expand right to "daily"
+        Location loc = locator.locateExpanding(doc, "mg").orElseThrow();
+        int javaStart = Character.offsetByCodePoints(doc, 0, loc.start());
+        int javaEnd   = Character.offsetByCodePoints(doc, 0, loc.end());
+        assertThat(doc.substring(javaStart, javaEnd)).isEqualTo("mg daily");
+    }
+
+    @Test
+    void locateExpanding_shortQuotePrecedingWordIsSufficient() {
+        // "or" (2 chars) in "oral or twice" — preceding word "oral" makes it long enough
+        String doc = "Take it oral or twice daily.";
+        Location loc = locator.locateExpanding(doc, "or").orElseThrow();
+        int start = Character.offsetByCodePoints(doc, 0, loc.start());
+        int end   = Character.offsetByCodePoints(doc, 0, loc.end());
+        // "oral or" (7 chars) beats the minimum; "or" alone (2) would not
+        assertThat(end - start).isGreaterThanOrEqualTo(3);
+    }
+
+    @Test
+    void locateExpanding_emptyQuote_returnsEmpty() {
+        assertThat(locator.locateExpanding("some document text", "")).isEmpty();
+    }
+
+    @Test
+    void locateExpanding_nullQuote_returnsEmpty() {
+        assertThat(locator.locateExpanding("some document text", null)).isEmpty();
+    }
+
+    // ── expandSpan() — unit tests ─────────────────────────────────────────────
+
+    @Test
+    void expandSpan_addsOnePrecedingWord() {
+        // "mg" found at [17,19); preceding word is "500" at [13,16)
+        String doc = "Patient took 500 mg daily";
+        QuoteLocator ql = new QuoteLocator();
+        Location original = new Location(17, 19);   // "mg"
+        Location expanded = ql.expandSpan(doc, original, 2).orElseThrow();
+        int start = Character.offsetByCodePoints(doc, 0, expanded.start());
+        int end   = Character.offsetByCodePoints(doc, 0, expanded.end());
+        assertThat(doc.substring(start, end)).isEqualTo("500 mg");
+    }
+
+    @Test
+    void expandSpan_noPrecedingWord_addsFollowingWord() {
+        // "mg" at start of document, no preceding word
+        String doc = "mg daily rest";
+        QuoteLocator ql = new QuoteLocator();
+        Location original = new Location(0, 2);     // "mg"
+        Location expanded = ql.expandSpan(doc, original, 2).orElseThrow();
+        int start = Character.offsetByCodePoints(doc, 0, expanded.start());
+        int end   = Character.offsetByCodePoints(doc, 0, expanded.end());
+        assertThat(doc.substring(start, end)).isEqualTo("mg daily");
+    }
+
+    @Test
+    void expandSpan_maxWordsOne_onlyAddsOnePrecedingWord() {
+        // maxWords = 1; should stop after adding one preceding word even if still < 3
+        String doc = "a b c";
+        QuoteLocator ql = new QuoteLocator();
+        Location original = new Location(2, 3);     // "b" (1 char)
+        // With maxWords=1 and preceding "a" (1 char): "a b" = 3 chars → sufficient
+        Location expanded = ql.expandSpan(doc, original, 1).orElseThrow();
+        int start = Character.offsetByCodePoints(doc, 0, expanded.start());
+        int end   = Character.offsetByCodePoints(doc, 0, expanded.end());
+        assertThat(doc.substring(start, end)).isEqualTo("a b");
+    }
+
     // ── D01.txt integration: five quotes from EXAMPLE-output-D01.json ────────
 
     @Test
