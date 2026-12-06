@@ -3,129 +3,231 @@ package com.casintake.llm;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
+import java.net.http.HttpClient;
+import java.net.http.HttpHeaders;
+import java.net.http.HttpResponse;
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link GeminiLanguageModel#parseResponse} and the constructor guard.
- * No network is used: a plain ObjectMapper and canned response bodies are sufficient.
- *
- * <p>The canned response body was captured from a live call to the Gemini
- * generateContent endpoint and stored here verbatim to pin the parsing logic.
+ * Unit tests for {@link GeminiLanguageModel}.  No real network: parsing is exercised with
+ * canned response bodies loaded from {@code src/test/resources/gemini/sample-response.json},
+ * and HTTP-level behaviour is exercised with a Mockito mock of {@link HttpClient}.
  */
 class GeminiLanguageModelTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ModelRequest REQ    =
+            new ModelRequest("D01", Purpose.EXTRACT, "sys", "user", null);
 
-    // A model instance used only for parsing: the fake non-blank key satisfies the
-    // constructor guard; complete() is never called so no HTTP connection is made.
+    // Model used only for parse tests — never calls the network
     private final GeminiLanguageModel gem = new GeminiLanguageModel(
-            "https://unused.example", "gemini-flash-latest", 60, "fake-key", MAPPER);
+            "https://unused.example", "gemini-flash-latest", 0, "fake-key", MAPPER);
 
-    // The exact response body from the verified curl command.
-    // candidates[0].content.parts[0].text = "ok"
-    // modelVersion = "gemini-3.8-flash"
-    // parts[0] also contains thoughtSignature (thinking model); our parser must ignore it.
-    private static final String CANNED_RESPONSE = """
-            {
-              "candidates": [
-                {
-                  "content": {
-                    "parts": [
-                      {
-                        "text": "ok",
-                        "thoughtSignature": "EpgDCpUDAVjVB3uLJQtG1vnJELX91bDgIKgaSy9L1Q"
-                      }
-                    ],
-                    "role": "model"
-                  },
-                  "finishReason": "STOP",
-                  "index": 0
-                }
-              ],
-              "usageMetadata": {
-                "promptTokenCount": 5,
-                "candidatesTokenCount": 1,
-                "totalTokenCount": 67,
-                "thoughtsTokenCount": 61
-              },
-              "modelVersion": "gemini-3.8-flash",
-              "responseId": "yCEUa8LROZHZjNAP9M2wgQ8"
-            }
-            """;
-
-    // ── happy path ────────────────────────────────────────────────────────────
+    // ── 1. sample-response.json (the real response format) ───────────────────
 
     @Test
-    void parseResponse_extractsTextFromCanonicalResponse() {
-        ModelResponse response = gem.parseResponse(CANNED_RESPONSE);
-        assertThat(response.text()).isEqualTo("ok");
+    void parseResponse_extractsText_fromSampleFile() throws Exception {
+        String body = loadSample();
+        ModelResponse r = gem.parseResponse(body);
+        assertThat(r.text()).isEqualTo("ok");
     }
 
     @Test
-    void parseResponse_extractsModelVersionFromCanonicalResponse() {
-        ModelResponse response = gem.parseResponse(CANNED_RESPONSE);
-        assertThat(response.model()).isEqualTo("gemini-3.8-flash");
+    void parseResponse_model_isPrefixedWithGoogle() throws Exception {
+        ModelResponse r = gem.parseResponse(loadSample());
+        // modelVersion from the response is "gemini-3.8-flash"; we prepend "google/"
+        assertThat(r.model()).isEqualTo("google/gemini-3.8-flash");
     }
 
     @Test
-    void parseResponse_ignoresThoughtSignatureAndOtherExtraFields() {
-        // The thinking-model response has thoughtSignature alongside text in parts[0].
-        // Parser must return only the text, not blow up on the extra field.
-        ModelResponse response = gem.parseResponse(CANNED_RESPONSE);
-        assertThat(response.text()).isEqualTo("ok");
+    void parseResponse_tokenCounts_populatedFromSampleFile() throws Exception {
+        ModelResponse r = gem.parseResponse(loadSample());
+        assertThat(r.promptTokenCount()).isEqualTo(5);
+        assertThat(r.candidateTokenCount()).isEqualTo(1);
+        assertThat(r.thoughtsTokenCount()).isEqualTo(61);
+        assertThat(r.totalTokenCount()).isEqualTo(67);
     }
 
+    // ── 2. multiple parts — text is joined ───────────────────────────────────
+
     @Test
-    void parseResponse_fallsBackToConfiguredModelWhenVersionAbsent() {
-        // Some response shapes omit modelVersion; fall back to the configured model name.
+    void parseResponse_joinsTextFromMultipleParts() {
         String body = """
-                {"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}
+                {"candidates":[{"content":{"parts":[
+                  {"text":"Hello"},
+                  {"text":", world"}
+                ]},"finishReason":"STOP"}],"modelVersion":"m"}
                 """;
-        ModelResponse response = gem.parseResponse(body);
-        assertThat(response.text()).isEqualTo("hello");
-        assertThat(response.model()).isEqualTo("gemini-flash-latest");
+        assertThat(gem.parseResponse(body).text()).isEqualTo("Hello, world");
     }
 
-    // ── unexpected-shape errors ───────────────────────────────────────────────
+    // ── 3. thought parts are skipped ─────────────────────────────────────────
 
     @Test
-    void parseResponse_emptyCandidates_throwsWithCandidatesInMessage() {
+    void parseResponse_skipsPartsWithThoughtTrue() {
+        String body = """
+                {"candidates":[{"content":{"parts":[
+                  {"text":"internal thinking…","thought":true},
+                  {"text":"actual answer"}
+                ]},"finishReason":"STOP"}],"modelVersion":"m"}
+                """;
+        assertThat(gem.parseResponse(body).text()).isEqualTo("actual answer");
+    }
+
+    // ── 4. fallback model name ────────────────────────────────────────────────
+
+    @Test
+    void parseResponse_fallsBackToConfiguredModel_whenVersionAbsent() {
+        String body = """
+                {"candidates":[{"content":{"parts":[{"text":"hi"}]},"finishReason":"STOP"}]}
+                """;
+        // No modelVersion in the response → prefix the configured model name
+        assertThat(gem.parseResponse(body).model()).isEqualTo("google/gemini-flash-latest");
+    }
+
+    // ── 5. missing or empty candidates ───────────────────────────────────────
+
+    @Test
+    void parseResponse_emptyCandidates_throwsClearly() {
         assertThatThrownBy(() -> gem.parseResponse("{\"candidates\":[]}"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("candidates");
     }
 
     @Test
-    void parseResponse_missingCandidates_throwsWithCandidatesInMessage() {
+    void parseResponse_missingCandidates_throwsClearly() {
         assertThatThrownBy(() -> gem.parseResponse("{}"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("candidates");
     }
 
+    // ── 6. non-STOP finish reason ─────────────────────────────────────────────
+
     @Test
-    void parseResponse_emptyParts_throwsWithPartsInMessage() {
-        String body = "{\"candidates\":[{\"content\":{\"parts\":[]}}]}";
+    void parseResponse_maxTokensFinishReason_throwsWithReason() {
+        String body = """
+                {"candidates":[{"content":{"parts":[{"text":"partial"}]},
+                 "finishReason":"MAX_TOKENS"}]}
+                """;
         assertThatThrownBy(() -> gem.parseResponse(body))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MAX_TOKENS");
+    }
+
+    @Test
+    void parseResponse_safetyFinishReason_throwsWithReason() {
+        String body = """
+                {"candidates":[{"content":{"parts":[{"text":"…"}]},
+                 "finishReason":"SAFETY"}]}
+                """;
+        assertThatThrownBy(() -> gem.parseResponse(body))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("SAFETY");
+    }
+
+    @Test
+    void parseResponse_stopFinishReason_doesNotThrow() {
+        // STOP is the only accepted finish reason
+        String body = """
+                {"candidates":[{"content":{"parts":[{"text":"ok"}]},
+                 "finishReason":"STOP"}],"modelVersion":"m"}
+                """;
+        assertThat(gem.parseResponse(body).text()).isEqualTo("ok");
+    }
+
+    @Test
+    void parseResponse_absentFinishReason_doesNotThrow() {
+        // absent finishReason is also acceptable (streaming case, or model still running)
+        String body = """
+                {"candidates":[{"content":{"parts":[{"text":"ok"}]}}],"modelVersion":"m"}
+                """;
+        assertThat(gem.parseResponse(body).text()).isEqualTo("ok");
+    }
+
+    // ── 7. no-text cases ──────────────────────────────────────────────────────
+
+    @Test
+    void parseResponse_emptyParts_throwsClearly() {
+        assertThatThrownBy(() -> gem.parseResponse(
+                "{\"candidates\":[{\"content\":{\"parts\":[]},\"finishReason\":\"STOP\"}]}"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("parts");
     }
 
     @Test
-    void parseResponse_textFieldIsObject_throwsWithTextInMessage() {
-        // text must be a JSON string; a nested object is unexpected.
-        String body = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":{\"nested\":true}}]}}]}";
+    void parseResponse_nonTextualTextField_throwsClearly() {
+        // text is a JSON object, not a string → no text collected → error
+        String body = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":{\"k\":1}}]},"
+                    + "\"finishReason\":\"STOP\"}]}";
         assertThatThrownBy(() -> gem.parseResponse(body))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("text");
     }
 
-    // ── constructor guard ─────────────────────────────────────────────────────
+    // ── 8. 429 and 500 mapped to HttpCallException ────────────────────────────
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void complete_http429_throwsHttpCallException() throws Exception {
+        HttpClient mockClient = mock(HttpClient.class);
+        HttpResponse<String> mockResp = mock(HttpResponse.class);
+        when(mockResp.statusCode()).thenReturn(429);
+        when(mockResp.body()).thenReturn("{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}");
+        when(mockResp.headers()).thenReturn(HttpHeaders.of(Map.of(), (k, v) -> true));
+        // doReturn avoids the generic type mismatch that when(...).thenReturn() triggers
+        // on HttpClient.send(request, handler) which is a generic method
+        org.mockito.Mockito.doReturn(mockResp).when(mockClient).send(any(), any());
+
+        GeminiLanguageModel g = new GeminiLanguageModel(
+                "https://api", "model", 0, "key", MAPPER, 1024, null, mockClient);
+
+        assertThatThrownBy(() -> g.complete(REQ))
+                .isInstanceOf(HttpCallException.class)
+                .satisfies(e -> assertThat(((HttpCallException) e).statusCode()).isEqualTo(429));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void complete_http500_throwsHttpCallException() throws Exception {
+        HttpClient mockClient = mock(HttpClient.class);
+        HttpResponse<String> mockResp = mock(HttpResponse.class);
+        when(mockResp.statusCode()).thenReturn(500);
+        when(mockResp.body()).thenReturn("Internal Server Error");
+        when(mockResp.headers()).thenReturn(HttpHeaders.of(Map.of(), (k, v) -> true));
+        org.mockito.Mockito.doReturn(mockResp).when(mockClient).send(any(), any());
+
+        GeminiLanguageModel g = new GeminiLanguageModel(
+                "https://api", "model", 0, "key", MAPPER, 1024, null, mockClient);
+
+        assertThatThrownBy(() -> g.complete(REQ))
+                .isInstanceOf(HttpCallException.class)
+                .satisfies(e -> assertThat(((HttpCallException) e).statusCode()).isEqualTo(500));
+    }
+
+    // ── 9. key in header, never in URL ────────────────────────────────────────
+
+    @Test
+    void key_is_in_header_not_in_url() {
+        GeminiLanguageModel g = new GeminiLanguageModel(
+                "https://api.example.com/v1beta", "my-model",
+                0, "super-secret-key", MAPPER, 1024, null);
+        var req = g.buildHttpRequest(REQ);
+        assertThat(req.uri().toString()).doesNotContain("super-secret-key");
+        assertThat(req.headers().firstValue("x-goog-api-key")).hasValue("super-secret-key");
+    }
+
+    // ── 10. constructor guard ──────────────────────────────────────────────────
 
     @Test
     void constructor_rejectsNullApiKey() {
         assertThatThrownBy(() ->
-                new GeminiLanguageModel("https://base", "model", 60, null, MAPPER))
+                new GeminiLanguageModel("https://base", "model", 0, null, MAPPER))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("LLM_API_KEY");
     }
@@ -133,8 +235,17 @@ class GeminiLanguageModelTest {
     @Test
     void constructor_rejectsBlankApiKey() {
         assertThatThrownBy(() ->
-                new GeminiLanguageModel("https://base", "model", 60, "   ", MAPPER))
+                new GeminiLanguageModel("https://base", "model", 0, "   ", MAPPER))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("LLM_API_KEY");
+    }
+
+    // ── helpers ───────────────────────────────────────────────────────────────
+
+    private static String loadSample() throws Exception {
+        var url = GeminiLanguageModelTest.class
+                .getClassLoader().getResource("gemini/sample-response.json");
+        assertThat(url).as("gemini/sample-response.json must be in test resources").isNotNull();
+        return new String(url.openStream().readAllBytes());
     }
 }

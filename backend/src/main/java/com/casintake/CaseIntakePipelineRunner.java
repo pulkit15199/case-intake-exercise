@@ -50,6 +50,13 @@ public class CaseIntakePipelineRunner implements ApplicationRunner, ExitCodeGene
     @Value("${llm.requests-per-minute:60}")
     private int llmRpm;
 
+    @Value("${llm.max-output-tokens:8192}")
+    private int llmMaxOutputTokens;
+
+    /** {@code null} when the property is unset, meaning {@code thinkingConfig} is omitted. */
+    @Value("${llm.thinking-budget:#{null}}")
+    private Integer llmThinkingBudget;
+
     private volatile int exitCode = 0;
 
     @Override
@@ -104,7 +111,8 @@ public class CaseIntakePipelineRunner implements ApplicationRunner, ExitCodeGene
                     + "Set it before running in live mode.");
         }
         GeminiLanguageModel gemini = new GeminiLanguageModel(
-                llmBaseUrl, llmModel, llmRpm, apiKey, mapper);
+                llmBaseUrl, llmModel, llmRpm, apiKey, mapper,
+                llmMaxOutputTokens, llmThinkingBudget);
         RetryingLanguageModel retrying = new RetryingLanguageModel(
                 gemini, props.getMaxAttempts(), llmRpm,
                 Clock.systemUTC(),

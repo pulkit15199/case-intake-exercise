@@ -21,17 +21,27 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Live {@link LanguageModel} implementation that calls the Gemini generateContent REST API
  * using {@link HttpClient} from the Java standard library.
  *
- * <p>The API key is read from the {@code LLM_API_KEY} environment variable and sent in
- * the {@code x-goog-api-key} request header.  It is never placed in the URL and never
- * logged.  The constructor fails immediately if the key is absent so a misconfigured
- * application does not reach its first LLM call before surfacing the error.
+ * <p><b>Key handling.</b> The API key comes from the {@code LLM_API_KEY} environment
+ * variable and is sent only in the {@code x-goog-api-key} request header — never in the
+ * URL and never logged.  The constructor fails immediately if the key is absent so a
+ * misconfigured application does not reach its first LLM call.
  *
- * <p>All requests include {@code generationConfig.responseMimeType = "application/json"}
- * so the model structures its output as JSON.  An optional {@code responseSchema} from
- * {@link ModelRequest} is forwarded verbatim into {@code generationConfig.responseSchema}.
+ * <p><b>Request body.</b>
+ * <ul>
+ *   <li>{@code generationConfig.responseMimeType = "application/json"} requests structured output.</li>
+ *   <li>{@code generationConfig.responseJsonSchema} carries the schema (not the old
+ *       {@code responseSchema} field — the API reference marks that one as internal and
+ *       recommends {@code responseJsonSchema} instead).</li>
+ *   <li>{@code generationConfig.temperature = 0} for deterministic output.</li>
+ *   <li>{@code generationConfig.maxOutputTokens} limits response length.</li>
+ *   <li>{@code generationConfig.thinkingConfig.thinkingBudget} controls the number of
+ *       thinking tokens; omitted when {@code thinkingBudget} is {@code null}.</li>
+ * </ul>
  *
- * <p>No retries are implemented here; that is a separate step.  {@code requestsPerMinute}
- * is accepted and stored for the future throttle but not yet enforced.
+ * <p><b>Response parsing.</b> The text is assembled by joining the {@code text} field
+ * from every part that does not have {@code "thought": true} (thinking parts are skipped).
+ * The returned {@code ModelResponse.model()} is {@code "google/" + modelVersion} from the
+ * response so the provider is always explicit.
  */
 public class GeminiLanguageModel implements LanguageModel {
 
@@ -39,59 +49,74 @@ public class GeminiLanguageModel implements LanguageModel {
 
     private final String baseUrl;
     private final String model;
-    private final int requestsPerMinute;   // stored for the throttle step
+    private final int requestsPerMinute;
     private final String apiKey;
     private final HttpClient httpClient;
     private final ObjectMapper mapper;
-    /** Ensures we log the full 429 body exactly once per instance. */
+    private final int maxOutputTokens;
+    private final Integer thinkingBudget; // null = do not set thinkingConfig
     private final AtomicBoolean first429Logged = new AtomicBoolean(false);
 
+    // ── public constructors ───────────────────────────────────────────────────
+
     /**
-     * @param baseUrl           e.g. {@code https://generativelanguage.googleapis.com/v1beta}
-     *                          — no trailing slash
-     * @param model             e.g. {@code gemini-flash-latest}
-     * @param requestsPerMinute rate limit (not yet enforced)
-     * @param apiKey            value of {@code LLM_API_KEY}; must be non-blank
-     * @param mapper            Jackson ObjectMapper for building and parsing JSON
+     * @param baseUrl          e.g. {@code https://generativelanguage.googleapis.com/v1beta}
+     * @param model            e.g. {@code gemini-flash-latest}
+     * @param requestsPerMinute rate limit (enforced by {@link RetryingLanguageModel})
+     * @param apiKey           value of {@code LLM_API_KEY}; must be non-blank
+     * @param mapper           Jackson ObjectMapper
+     * @param maxOutputTokens  maximum tokens to generate per call
+     * @param thinkingBudget   thinking-token budget, or {@code null} to omit {@code thinkingConfig}
      */
     public GeminiLanguageModel(
-            String baseUrl,
-            String model,
-            int requestsPerMinute,
-            String apiKey,
-            ObjectMapper mapper) {
+            String baseUrl, String model, int requestsPerMinute,
+            String apiKey, ObjectMapper mapper,
+            int maxOutputTokens, Integer thinkingBudget) {
+        this(baseUrl, model, requestsPerMinute, apiKey, mapper,
+             maxOutputTokens, thinkingBudget, HttpClient.newHttpClient());
+    }
+
+    /** Backward-compatible 5-arg constructor used in existing tests and configurations. */
+    public GeminiLanguageModel(
+            String baseUrl, String model, int requestsPerMinute,
+            String apiKey, ObjectMapper mapper) {
+        this(baseUrl, model, requestsPerMinute, apiKey, mapper, 8192, null);
+    }
+
+    // ── package-private constructor for tests (injectable HttpClient) ─────────
+
+    GeminiLanguageModel(
+            String baseUrl, String model, int requestsPerMinute,
+            String apiKey, ObjectMapper mapper,
+            int maxOutputTokens, Integer thinkingBudget, HttpClient httpClient) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException(
                     "LLM_API_KEY environment variable is not set or empty. "
                     + "Set it before starting the pipeline in live mode.");
         }
-        this.baseUrl = baseUrl;
-        this.model = model;
+        this.baseUrl          = baseUrl;
+        this.model            = model;
         this.requestsPerMinute = requestsPerMinute;
-        this.apiKey = apiKey;
-        this.httpClient = HttpClient.newHttpClient();
-        this.mapper = mapper;
+        this.apiKey           = apiKey;
+        this.mapper           = mapper;
+        this.maxOutputTokens  = maxOutputTokens;
+        this.thinkingBudget   = thinkingBudget;
+        this.httpClient       = httpClient;
     }
+
+    // ── LanguageModel ─────────────────────────────────────────────────────────
 
     @Override
     public ModelResponse complete(ModelRequest request) {
-        String body = buildRequestBody(request);
-        URI uri = URI.create(baseUrl + "/models/" + model + ":generateContent");
-        HttpRequest httpRequest = HttpRequest.newBuilder(uri)
-                .header("Content-Type", "application/json")
-                .header("x-goog-api-key", apiKey)
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
+        HttpRequest httpRequest = buildHttpRequest(request);
         try {
             HttpResponse<String> response =
                     httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                // Log the first 429 in full so we can inspect the real quota error format
                 if (response.statusCode() == 429 && first429Logged.compareAndSet(false, true)) {
-                    log.warn("First 429 from Gemini (full body for format inspection): {}",
-                            response.body());
+                    // Log the full body of the first 429 so the quota error format is visible
+                    log.warn("First 429 from Gemini (complete body): {}", response.body());
                 }
-                // Parse Retry-After from header; HttpCallException also checks the body
                 Duration retryAfter = response.headers()
                         .firstValue("Retry-After")
                         .map(v -> { try { return Duration.ofSeconds(Long.parseLong(v)); }
@@ -114,11 +139,26 @@ public class GeminiLanguageModel implements LanguageModel {
 
     // ── request building ──────────────────────────────────────────────────────
 
+    /**
+     * Builds the HTTP request.  Package-private so tests can inspect the URI and headers
+     * without making a network call.  The key appears in the {@code x-goog-api-key} header
+     * and nowhere else.
+     */
+    HttpRequest buildHttpRequest(ModelRequest request) {
+        String body = buildRequestBody(request);
+        URI uri = URI.create(baseUrl + "/models/" + model + ":generateContent");
+        return HttpRequest.newBuilder(uri)
+                .header("Content-Type", "application/json")
+                .header("x-goog-api-key", apiKey)   // key in header ONLY, never in URL
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+    }
+
     private String buildRequestBody(ModelRequest request) {
         try {
             ObjectNode root = mapper.createObjectNode();
 
-            // systemInstruction (optional) — top-level field, not inside contents
+            // systemInstruction (optional)
             if (request.systemInstruction() != null && !request.systemInstruction().isBlank()) {
                 ObjectNode sysInstPart = mapper.createObjectNode()
                         .put("text", request.systemInstruction());
@@ -135,15 +175,28 @@ public class GeminiLanguageModel implements LanguageModel {
             userTurn.set("parts", userParts);
             root.set("contents", mapper.createArrayNode().add(userTurn));
 
-            // generationConfig — always request JSON output
+            // generationConfig
             ObjectNode genConfig = mapper.createObjectNode()
-                    .put("responseMimeType", "application/json");
-            if (request.responseSchema() != null) {
-                // responseSchema is a JSON string; embed it as a JSON object in the config
-                genConfig.set("responseSchema", mapper.readTree(request.responseSchema()));
-            }
-            root.set("generationConfig", genConfig);
+                    .put("responseMimeType", "application/json")
+                    .put("temperature", 0)
+                    .put("maxOutputTokens", maxOutputTokens);
 
+            if (request.responseSchema() != null) {
+                // responseJsonSchema (not the old responseSchema) is the documented field
+                // for providing a standard JSON Schema object in generationConfig.
+                genConfig.set("responseJsonSchema", mapper.readTree(request.responseSchema()));
+            }
+
+            if (thinkingBudget != null) {
+                // thinkingBudget is the documented field name (from the Gemini API reference:
+                // generationConfig.thinkingConfig.thinkingBudget). Only set when explicitly
+                // configured — sending it for a model that does not support thinking causes an error.
+                ObjectNode thinkingConfig = mapper.createObjectNode()
+                        .put("thinkingBudget", thinkingBudget);
+                genConfig.set("thinkingConfig", thinkingConfig);
+            }
+
+            root.set("generationConfig", genConfig);
             return mapper.writeValueAsString(root);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException(
@@ -156,59 +209,87 @@ public class GeminiLanguageModel implements LanguageModel {
     // ── response parsing ──────────────────────────────────────────────────────
 
     /**
-     * Parses a Gemini generateContent response body and extracts the generated text.
-     *
-     * <p>Package-private so the unit test can exercise it directly with a canned
-     * response body without making a network call.
-     *
-     * <p>Expected shape (from the verified curl example):
-     * <pre>
-     *   candidates[0].content.parts[0].text   — the generated text
-     *   modelVersion                           — the model that served the request
-     * </pre>
-     *
-     * <p>Extra fields in {@code parts[0]} (e.g. {@code thoughtSignature} from thinking
-     * models) are ignored.  {@code modelVersion} falls back to the configured model name
-     * when absent from the response.
+     * Parses a Gemini generateContent response body.
+     * <ul>
+     *   <li>Throws if {@code candidates} is absent or empty.</li>
+     *   <li>Throws if {@code finishReason} is present and is not {@code STOP}
+     *       (includes the reason in the message).</li>
+     *   <li>Joins the {@code text} field from every part where
+     *       {@code "thought": true} is absent; throws if no text results.</li>
+     *   <li>Returns {@code "google/" + modelVersion} as the model identifier.</li>
+     *   <li>Populates prompt, candidate, thoughts and total token counts from
+     *       {@code usageMetadata}.</li>
+     * </ul>
+     * Package-private so tests can call it directly with canned response bodies.
      */
     ModelResponse parseResponse(String body) {
         try {
             JsonNode root = mapper.readTree(body);
 
+            // 1. candidates must be present and non-empty
             JsonNode candidates = root.path("candidates");
             if (!candidates.isArray() || candidates.isEmpty()) {
                 throw new IllegalStateException(
-                        "Gemini response has no candidates array or it is empty: " + body);
+                        "Gemini response has no candidates: " + abbrev(body));
+            }
+            JsonNode candidate = candidates.get(0);
+
+            // 2. finishReason must be STOP (or absent, meaning generation is still in progress
+            //    for streaming — but we use the non-streaming endpoint, so absent means normal)
+            String finishReason = candidate.path("finishReason").asText(null);
+            if (finishReason != null && !"STOP".equals(finishReason)) {
+                throw new IllegalStateException(
+                        "Gemini generation did not complete normally — finishReason="
+                        + finishReason + ": " + abbrev(body));
             }
 
-            JsonNode parts = candidates.get(0).path("content").path("parts");
+            // 3. parts must exist
+            JsonNode parts = candidate.path("content").path("parts");
             if (!parts.isArray() || parts.isEmpty()) {
                 throw new IllegalStateException(
-                        "Gemini response candidates[0].content.parts is missing or empty: " + body);
+                        "Gemini response has no parts in candidate: " + abbrev(body));
             }
 
-            JsonNode text = parts.get(0).path("text");
-            if (!text.isTextual()) {
+            // 4. join text from all non-thought parts; skip thinking parts (thought: true)
+            StringBuilder text = new StringBuilder();
+            for (JsonNode part : parts) {
+                if (part.path("thought").asBoolean(false)) continue;
+                JsonNode textNode = part.path("text");
+                if (textNode.isTextual() && !textNode.asText().isEmpty()) {
+                    text.append(textNode.asText());
+                }
+            }
+            if (text.length() == 0) {
                 throw new IllegalStateException(
-                        "Gemini response parts[0].text is not a string (got "
-                        + text.getNodeType() + "): " + body);
+                        "Gemini response parts contain no text: " + abbrev(body));
             }
 
-            // modelVersion is the actual model that served the request; fall back to the
-            // configured name so ModelResponse.model() is always meaningful.
+            // 5. model: "google/<modelVersion>" so the provider is always explicit
             String modelVersion = root.path("modelVersion").asText(model);
+            String fullModel    = "google/" + modelVersion;
 
-            // Extract token counts from usageMetadata when present
+            // 6. token counts from usageMetadata
             JsonNode usage = root.path("usageMetadata");
-            Integer promptTokens    = usage.has("promptTokenCount")
-                    ? usage.path("promptTokenCount").asInt() : null;
-            Integer candidateTokens = usage.has("candidatesTokenCount")
-                    ? usage.path("candidatesTokenCount").asInt() : null;
+            Integer promptTokens    = intOrNull(usage, "promptTokenCount");
+            Integer candidateTokens = intOrNull(usage, "candidatesTokenCount");
+            Integer thoughtsTokens  = intOrNull(usage, "thoughtsTokenCount");
+            Integer totalTokens     = intOrNull(usage, "totalTokenCount");
 
-            return new ModelResponse(text.asText(), modelVersion, promptTokens, candidateTokens);
+            return new ModelResponse(text.toString(), fullModel,
+                    promptTokens, candidateTokens, thoughtsTokens, totalTokens);
 
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to parse Gemini response body", e);
         }
+    }
+
+    // ── helpers ───────────────────────────────────────────────────────────────
+
+    private static Integer intOrNull(JsonNode parent, String field) {
+        return parent.has(field) ? parent.path(field).asInt() : null;
+    }
+
+    private static String abbrev(String s) {
+        return s != null && s.length() > 300 ? s.substring(0, 300) + "…" : s;
     }
 }
