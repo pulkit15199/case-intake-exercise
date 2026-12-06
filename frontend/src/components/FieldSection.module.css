@@ -1,0 +1,30 @@
+.section {
+  /* No bottom margin — sections butt up against each other, dividers handle separation */
+}
+
+.heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  /* Sticks under the case-switcher / header when scrolling */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* First section has no top border — the pane header provides the separator */
+.section:first-child .heading {
+  border-top: none;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+}

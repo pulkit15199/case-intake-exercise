@@ -1,0 +1,21 @@
+.root {
+  font-family: var(--font-doc);
+  font-size: var(--text-base);
+  line-height: var(--lh-doc);
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+mark.highlight {
+  background-color: var(--color-highlight);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  mark.highlight {
+    animation: highlight-pulse var(--duration-fast) var(--ease-out) both;
+  }
+}

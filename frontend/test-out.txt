@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Theragenx/case-intake-exercise/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  00:50:39
+   Duration  2.97s (environment 85%, setup 11%, import 2%, tests 1%, transform 1%)
+

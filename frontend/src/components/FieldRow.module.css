@@ -1,0 +1,114 @@
+/* Base row — transparent border prevents layout shift when status borders appear */
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+  outline: none; /* handled via :focus-visible below */
+}
+
+.row:hover {
+  background: var(--color-surface-alt);
+  border-color: var(--color-border-muted);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Selected — accent outline, light accent fill */
+.rowSelected {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent);
+}
+
+.rowSelected:hover {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent-hover);
+}
+
+/* Unknown — dashed neutral border, slightly muted */
+.rowUnknown {
+  border-style: dashed;
+  border-color: var(--color-unknown-border);
+}
+
+.rowUnknown:hover {
+  background: var(--color-unknown-bg);
+  border-color: var(--color-border-muted);
+}
+
+/* Conflict — amber border, warm tinted background */
+.rowConflict {
+  border-color: var(--color-conflict-border);
+  background: var(--color-conflict-bg);
+}
+
+.rowConflict:hover {
+  background: color-mix(in srgb, var(--color-conflict-bg) 85%, var(--color-conflict) 15%);
+  border-color: var(--color-conflict);
+}
+
+/* ── Row internals ───────────────────────────────────────────────────────── */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  /* Truncate long labels with an ellipsis */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Value control sits in its own row (full width) */
+.value {
+  /* Slight indent to align under the label */
+  padding-left: var(--space-1);
+}
+
+/* Notes — smaller, muted, separated by a hairline */
+.note {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--lh-relaxed);
+  padding-top: var(--space-2);
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  margin-top: var(--space-1);
+}
+
+.noteConflict {
+  color: var(--color-conflict);
+  font-style: italic;
+}
+
+/* Unknown/conflict hint text */
+.unknownHint {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  font-style: italic;
+  padding-left: var(--space-1);
+}
