@@ -54,3 +54,5 @@ I am unsure which date to use for `suspect_drug_start_date` — the original sta
 (paste the exact prompt)
 
 ## What is missing / known issues
+
+**Dose-pair handling.** The scorer treats `suspect_drug_dose_value` and `suspect_drug_dose_unit` as a single group worth 2 points: if one field passes validation and the other fails, both score as wrong. The assembler handles each field independently because the catalog has no concept of a pair, and adding a special case for two specific field ids would break catalog generality (the brief says any new field must work without code changes). The system prompt includes the rule "if a value is meaningless without a companion field, give both or neither," which is the only level where the pair constraint can be enforced without hardcoding field ids. If the live pipeline produces pair errors, the prompt will be tuned. If errors remain, this will be recorded in the final NOTES.md after scoring.

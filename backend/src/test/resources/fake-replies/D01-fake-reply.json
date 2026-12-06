@@ -1,0 +1,108 @@
+{
+  "flags": [],
+  "cases": [
+    {
+      "case_index": 0,
+      "label": "Mrs M.K.",
+      "fields": {
+        "patient_initials": {
+          "status": "extracted",
+          "value": "MK",
+          "confidence": "high",
+          "quotes": ["Mrs M.K."]
+        },
+        "patient_age_years": {
+          "status": "extracted",
+          "value": 54,
+          "confidence": "high",
+          "quotes": ["54-year-old"]
+        },
+        "patient_sex": {
+          "status": "extracted",
+          "value": "female",
+          "confidence": "high",
+          "quotes": ["54-year-old woman"]
+        },
+        "suspect_drug_name": {
+          "status": "extracted",
+          "value": "amoxicillin",
+          "confidence": "high",
+          "quotes": ["amoxicillin 500 mg capsules"]
+        },
+        "suspect_drug_dose_value": {
+          "status": "extracted",
+          "value": 500,
+          "confidence": "high",
+          "quotes": ["amoxicillin 500 mg"]
+        },
+        "suspect_drug_dose_unit": {
+          "status": "extracted",
+          "value": "mg",
+          "confidence": "high",
+          "quotes": ["amoxicillin 500 mg"]
+        },
+        "suspect_drug_route": {
+          "status": "extracted",
+          "value": "oral",
+          "confidence": "high",
+          "quotes": ["one capsule orally three times daily"]
+        },
+        "suspect_drug_start_date": {
+          "status": "extracted",
+          "value": "2026-03-02",
+          "confidence": "high",
+          "quotes": ["She took the first dose on 2 March 2026"]
+        },
+        "event_terms": {
+          "status": "extracted",
+          "value": ["rash", "angioedema"],
+          "confidence": "high",
+          "quotes": ["widespread pruritic maculopapular rash"]
+        },
+        "event_onset_date": {
+          "status": "extracted",
+          "value": "2026-03-04",
+          "confidence": "high",
+          "quotes": ["On 4 March 2026 she developed"]
+        },
+        "event_outcome": {
+          "status": "extracted",
+          "value": "recovered",
+          "confidence": "high",
+          "quotes": ["resolved completely by 7 March 2026"]
+        },
+        "seriousness_criteria": {
+          "status": "extracted",
+          "value": ["hospitalization"],
+          "confidence": "medium",
+          "quotes": ["was admitted for observation"],
+          "note": "Admitted for observation; counted as hospitalization."
+        },
+        "reporter_type": {
+          "status": "extracted",
+          "value": "physician",
+          "confidence": "high",
+          "quotes": ["Consultant Dermatologist"]
+        },
+        "report_date": {
+          "status": "extracted",
+          "value": "2026-03-10",
+          "confidence": "high",
+          "quotes": ["Date: 10 March 2026"]
+        },
+        "country": {
+          "status": "extracted",
+          "value": "GB",
+          "confidence": "high",
+          "quotes": ["Leeds, United Kingdom"]
+        },
+        "concomitant_drugs": {
+          "status": "extracted",
+          "value": [],
+          "confidence": "high",
+          "quotes": ["She was not taking any other medication"]
+        }
+      }
+    }
+  ]
+}
