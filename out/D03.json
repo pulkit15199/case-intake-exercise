@@ -7,10 +7,6 @@
     "case_index" : 0,
     "label" : "45-year-old male",
     "fields" : {
-      "patient_weight_kg" : {
-        "status" : "unknown",
-        "note" : "not returned by model"
-      },
       "patient_initials" : {
         "status" : "unknown"
       },
@@ -39,20 +35,19 @@
         "value" : "ibuprofen",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Ibuprofen",
+          "quote" : "Ibuprofen 400 mg tablets",
           "start" : 355,
-          "end" : 364
-        } ],
-        "note" : "quote occurs 2 times in document; first occurrence used"
+          "end" : 379
+        } ]
       },
       "suspect_drug_dose_value" : {
         "status" : "extracted",
-        "value" : 400.0,
+        "value" : 400,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "400 mg",
-          "start" : 365,
-          "end" : 371
+          "quote" : "Ibuprofen 400 mg tablets",
+          "start" : 355,
+          "end" : 379
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -60,9 +55,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "400 mg",
-          "start" : 365,
-          "end" : 371
+          "quote" : "Ibuprofen 400 mg tablets",
+          "start" : 355,
+          "end" : 379
         } ]
       },
       "suspect_drug_route" : {
@@ -70,8 +65,8 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "by mouth",
-          "start" : 392,
+          "quote" : "one tablet by mouth",
+          "start" : 381,
           "end" : 400
         } ]
       },
@@ -87,25 +82,18 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "black tarry stools", "felt faint", "upper gastrointestinal bleed", "duodenal ulcer" ],
-        "confidence" : "high",
+        "value" : [ "upper gastrointestinal bleed", "duodenal ulcer", "melaena", "syncope" ],
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "passed black tarry stools",
+          "quote" : "passed black tarry stools and felt faint",
           "start" : 567,
-          "end" : 592
-        }, {
-          "quote" : "felt faint",
-          "start" : 597,
           "end" : 607
         }, {
-          "quote" : "upper gastrointestinal bleed",
+          "quote" : "upper gastrointestinal bleed from a duodenal ulcer",
           "start" : 669,
-          "end" : 697
-        }, {
-          "quote" : "duodenal ulcer",
-          "start" : 705,
           "end" : 719
-        } ]
+        } ],
+        "note" : "Clinical terms coded from doctor's diagnosis (upper gastrointestinal bleed from duodenal ulcer) and presenting symptoms (melaena/tarry stools, faintness)."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -122,8 +110,8 @@
         "value" : "recovered",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Recovered",
-          "start" : 994,
+          "quote" : "OUTCOME\nRecovered",
+          "start" : 986,
           "end" : 1003
         } ]
       },
@@ -132,8 +120,8 @@
         "value" : [ "hospitalization" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "admitted for three nights",
-          "start" : 845,
+          "quote" : "was admitted for three nights",
+          "start" : 841,
           "end" : 870
         } ]
       },
@@ -142,8 +130,8 @@
         "value" : "nurse",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Advanced Nurse Practitioner",
-          "start" : 199,
+          "quote" : "Sarah Ellison, Advanced Nurse Practitioner",
+          "start" : 184,
           "end" : 226
         } ]
       },
@@ -152,8 +140,8 @@
         "value" : "2026-05-15",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "15/05/2026 (15 May 2026)",
-          "start" : 149,
+          "quote" : "Report completed: 15/05/2026 (15 May 2026)",
+          "start" : 131,
           "end" : 173
         } ]
       },
@@ -172,9 +160,9 @@
         "value" : [ ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "None. The patient does not take any regular medication",
-          "start" : 889,
-          "end" : 943
+          "quote" : "OTHER MEDICINES\nNone",
+          "start" : 873,
+          "end" : 893
         } ]
       }
     }

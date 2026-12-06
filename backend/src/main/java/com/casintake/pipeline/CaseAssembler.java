@@ -113,6 +113,12 @@ public class CaseAssembler {
             noteChunks.add(fieldResult.note());
         }
         for (String modelQuote : fieldResult.quotes()) {
+            // Reject quotes that are too short before attempting to locate them.
+            if (QuoteLocator.norm(modelQuote).length() < 3) {
+                noteChunks.add("quote too short: \"" + modelQuote + "\"");
+                continue;
+            }
+
             int occurrences = locator.countOccurrences(documentText, modelQuote);
             if (occurrences > 1) {
                 noteChunks.add("quote occurs " + occurrences

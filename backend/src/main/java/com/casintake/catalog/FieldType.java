@@ -14,5 +14,10 @@ public enum FieldType {
     @JsonProperty("date")        DATE,
     @JsonProperty("coded")       CODED,
     @JsonProperty("coded_multi") CODED_MULTI,
-    @JsonProperty("string_list") STRING_LIST
+    @JsonProperty("string_list") STRING_LIST;
+
+    /** The lowercase JSON wire value, e.g. {@code "coded_multi"}. */
+    public String wireValue() {
+        return name().toLowerCase();
+    }
 }

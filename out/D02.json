@@ -7,10 +7,6 @@
     "case_index" : 0,
     "label" : "Mr J.T.O.",
     "fields" : {
-      "patient_weight_kg" : {
-        "status" : "unknown",
-        "note" : "not returned by model"
-      },
       "patient_initials" : {
         "status" : "extracted",
         "value" : "JTO",
@@ -54,7 +50,7 @@
       },
       "suspect_drug_dose_value" : {
         "status" : "extracted",
-        "value" : 40,
+        "value" : 40.0,
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "Atorvastatin 40 mg",
@@ -67,8 +63,8 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "40 mg",
-          "start" : 550,
+          "quote" : "Atorvastatin 40 mg",
+          "start" : 537,
           "end" : 555
         } ]
       },
@@ -95,17 +91,9 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "fatigue", "dark urine", "yellowing of the eyes", "jaundice", "acute drug-induced liver injury" ],
-        "confidence" : "high",
+        "value" : [ "drug-induced liver injury" ],
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "fatigue, dark urine and yellowing of the eyes",
-          "start" : 302,
-          "end" : 347
-        }, {
-          "quote" : "Jaundiced",
-          "start" : 828,
-          "end" : 837
-        }, {
           "quote" : "Acute drug-induced liver injury",
           "start" : 1144,
           "end" : 1175
@@ -114,12 +102,13 @@
       "event_onset_date" : {
         "status" : "extracted",
         "value" : "2026-01-04",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Onset of symptoms was approximately 4 January 2026",
           "start" : 1229,
           "end" : 1279
-        } ]
+        } ],
+        "note" : "Document qualifies the date with 'approximately'."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -146,14 +135,15 @@
         "value" : "physician",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Dr A. Mensah, Hepatology",
+          "quote" : "Dr A. Mensah",
           "start" : 185,
-          "end" : 209
+          "end" : 197
         }, {
           "quote" : "Consultant Hepatologist",
           "start" : 1723,
           "end" : 1746
-        } ]
+        } ],
+        "note" : "quote occurs 2 times in document; first occurrence used"
       },
       "report_date" : {
         "status" : "extracted",
@@ -180,13 +170,13 @@
         "value" : [ "metformin", "amlodipine" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "metformin 1000 mg",
-          "start" : 411,
-          "end" : 428
+          "quote" : "managed with metformin",
+          "start" : 398,
+          "end" : 420
         }, {
-          "quote" : "amlodipine 5 mg",
-          "start" : 502,
-          "end" : 517
+          "quote" : "managed with amlodipine",
+          "start" : 489,
+          "end" : 512
         } ]
       }
     }

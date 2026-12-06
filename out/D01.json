@@ -7,10 +7,6 @@
     "case_index" : 0,
     "label" : "Mrs M.K.",
     "fields" : {
-      "patient_weight_kg" : {
-        "status" : "unknown",
-        "note" : "not returned by model"
-      },
       "patient_initials" : {
         "status" : "extracted",
         "value" : "MK",
@@ -58,14 +54,20 @@
         "value" : 500,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "500 mg",
+          "quote" : "500 mg capsules",
           "start" : 385,
-          "end" : 391
+          "end" : 400
         } ]
       },
       "suspect_drug_dose_unit" : {
-        "status" : "unknown",
-        "note" : "no locatable quote found"
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "500 mg capsules",
+          "start" : 385,
+          "end" : 400
+        } ]
       },
       "suspect_drug_route" : {
         "status" : "extracted",
@@ -82,18 +84,18 @@
         "value" : "2026-03-02",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "first dose on 2 March 2026",
-          "start" : 494,
+          "quote" : "took the first dose on 2 March 2026",
+          "start" : 485,
           "end" : 520
         } ]
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "pruritic maculopapular rash", "swelling of the lips", "swelling of the periorbital area" ],
-        "confidence" : "high",
+        "value" : [ "maculopapular rash", "swelling of the lips", "periorbital swelling" ],
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "pruritic maculopapular rash",
-          "start" : 566,
+          "quote" : "widespread pruritic maculopapular rash",
+          "start" : 555,
           "end" : 593
         }, {
           "quote" : "swelling of the lips and periorbital area",
@@ -130,7 +132,7 @@
           "start" : 732,
           "end" : 756
         } ],
-        "note" : "Classified admission for observation as hospitalization."
+        "note" : "Patient was admitted for observation following emergency department attendance, meeting the hospitalisation criterion."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -147,8 +149,8 @@
         "value" : "2026-03-10",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "10 March 2026",
-          "start" : 74,
+          "quote" : "Date: 10 March 2026",
+          "start" : 68,
           "end" : 87
         } ]
       },
