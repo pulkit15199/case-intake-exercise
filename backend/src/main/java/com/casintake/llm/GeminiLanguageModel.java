@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -12,6 +14,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Live {@link LanguageModel} implementation that calls the Gemini generateContent REST API
@@ -31,12 +35,16 @@ import java.net.http.HttpResponse;
  */
 public class GeminiLanguageModel implements LanguageModel {
 
+    private static final Logger log = LoggerFactory.getLogger(GeminiLanguageModel.class);
+
     private final String baseUrl;
     private final String model;
     private final int requestsPerMinute;   // stored for the throttle step
     private final String apiKey;
     private final HttpClient httpClient;
     private final ObjectMapper mapper;
+    /** Ensures we log the full 429 body exactly once per instance. */
+    private final AtomicBoolean first429Logged = new AtomicBoolean(false);
 
     /**
      * @param baseUrl           e.g. {@code https://generativelanguage.googleapis.com/v1beta}
@@ -78,10 +86,18 @@ public class GeminiLanguageModel implements LanguageModel {
             HttpResponse<String> response =
                     httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                throw new IllegalStateException(
-                        "Gemini API returned HTTP " + response.statusCode()
-                        + " for " + request.documentId() + "/" + request.purpose()
-                        + ": " + response.body());
+                // Log the first 429 in full so we can inspect the real quota error format
+                if (response.statusCode() == 429 && first429Logged.compareAndSet(false, true)) {
+                    log.warn("First 429 from Gemini (full body for format inspection): {}",
+                            response.body());
+                }
+                // Parse Retry-After from header; HttpCallException also checks the body
+                Duration retryAfter = response.headers()
+                        .firstValue("Retry-After")
+                        .map(v -> { try { return Duration.ofSeconds(Long.parseLong(v)); }
+                                    catch (NumberFormatException e2) { return null; } })
+                        .orElse(null);
+                throw new HttpCallException(response.statusCode(), response.body(), retryAfter);
             }
             return parseResponse(response.body());
         } catch (InterruptedException e) {
@@ -181,7 +197,15 @@ public class GeminiLanguageModel implements LanguageModel {
             // modelVersion is the actual model that served the request; fall back to the
             // configured name so ModelResponse.model() is always meaningful.
             String modelVersion = root.path("modelVersion").asText(model);
-            return new ModelResponse(text.asText(), modelVersion);
+
+            // Extract token counts from usageMetadata when present
+            JsonNode usage = root.path("usageMetadata");
+            Integer promptTokens    = usage.has("promptTokenCount")
+                    ? usage.path("promptTokenCount").asInt() : null;
+            Integer candidateTokens = usage.has("candidatesTokenCount")
+                    ? usage.path("candidatesTokenCount").asInt() : null;
+
+            return new ModelResponse(text.asText(), modelVersion, promptTokens, candidateTokens);
 
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to parse Gemini response body", e);
