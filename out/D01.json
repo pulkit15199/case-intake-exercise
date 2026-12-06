@@ -1,12 +1,16 @@
 {
   "document_id" : "D01",
   "catalog_version" : "1.0",
-  "model" : "fake/stub-model",
+  "model" : "google/gemini-3.8-flash",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
     "label" : "Mrs M.K.",
     "fields" : {
+      "patient_weight_kg" : {
+        "status" : "unknown",
+        "note" : "not returned by model"
+      },
       "patient_initials" : {
         "status" : "extracted",
         "value" : "MK",
@@ -33,8 +37,8 @@
         "value" : "female",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "54-year-old woman",
-          "start" : 288,
+          "quote" : "woman",
+          "start" : 300,
           "end" : 305
         } ]
       },
@@ -43,39 +47,34 @@
         "value" : "amoxicillin",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin 500 mg capsules",
+          "quote" : "amoxicillin",
           "start" : 373,
-          "end" : 400
-        } ]
+          "end" : 384
+        } ],
+        "note" : "quote occurs 3 times in document; first occurrence used"
       },
       "suspect_drug_dose_value" : {
         "status" : "extracted",
         "value" : 500,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin 500 mg",
-          "start" : 373,
+          "quote" : "500 mg",
+          "start" : 385,
           "end" : 391
         } ]
       },
       "suspect_drug_dose_unit" : {
-        "status" : "extracted",
-        "value" : "mg",
-        "confidence" : "high",
-        "provenance" : [ {
-          "quote" : "amoxicillin 500 mg",
-          "start" : 373,
-          "end" : 391
-        } ]
+        "status" : "unknown",
+        "note" : "no locatable quote found"
       },
       "suspect_drug_route" : {
         "status" : "extracted",
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "one capsule orally three times daily",
-          "start" : 402,
-          "end" : 438
+          "quote" : "orally",
+          "start" : 414,
+          "end" : 420
         } ]
       },
       "suspect_drug_start_date" : {
@@ -83,19 +82,23 @@
         "value" : "2026-03-02",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "She took the first dose on 2 March 2026",
-          "start" : 481,
+          "quote" : "first dose on 2 March 2026",
+          "start" : 494,
           "end" : 520
         } ]
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "rash", "angioedema" ],
+        "value" : [ "pruritic maculopapular rash", "swelling of the lips", "swelling of the periorbital area" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "widespread pruritic maculopapular rash",
-          "start" : 555,
+          "quote" : "pruritic maculopapular rash",
+          "start" : 566,
           "end" : 593
+        }, {
+          "quote" : "swelling of the lips and periorbital area",
+          "start" : 643,
+          "end" : 684
         } ]
       },
       "event_onset_date" : {
@@ -103,9 +106,9 @@
         "value" : "2026-03-04",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "On 4 March 2026 she developed",
+          "quote" : "On 4 March 2026",
           "start" : 523,
-          "end" : 552
+          "end" : 538
         } ]
       },
       "event_outcome" : {
@@ -113,9 +116,9 @@
         "value" : "recovered",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "resolved completely by 7 March 2026",
+          "quote" : "resolved completely",
           "start" : 901,
-          "end" : 936
+          "end" : 920
         } ]
       },
       "seriousness_criteria" : {
@@ -123,11 +126,11 @@
         "value" : [ "hospitalization" ],
         "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "was admitted for observation",
-          "start" : 728,
+          "quote" : "admitted for observation",
+          "start" : 732,
           "end" : 756
         } ],
-        "note" : "Admitted for observation; counted as hospitalization."
+        "note" : "Classified admission for observation as hospitalization."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -144,8 +147,8 @@
         "value" : "2026-03-10",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Date: 10 March 2026",
-          "start" : 68,
+          "quote" : "10 March 2026",
+          "start" : 74,
           "end" : 87
         } ]
       },
@@ -154,8 +157,8 @@
         "value" : "GB",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Leeds, United Kingdom",
-          "start" : 45,
+          "quote" : "United Kingdom",
+          "start" : 52,
           "end" : 66
         } ]
       },
@@ -164,9 +167,9 @@
         "value" : [ ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "She was not taking any other medication",
+          "quote" : "She was not taking any other medication at the time of the reaction",
           "start" : 966,
-          "end" : 1005
+          "end" : 1033
         } ]
       }
     }

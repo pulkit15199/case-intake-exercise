@@ -72,7 +72,7 @@ Use `high` only when the text states the value directly and no interpretation is
 - Each quote must be copied exactly from the document — not paraphrased, not summarised, not corrected.
 - Keep quotes as short as possible; include only the words that directly support the extracted value.
 - Never extend a quote beyond the minimum needed.
-- Quotes shorter than three characters are not useful.
+- Every quote must be at least 3 characters and must be copied exactly. When a value is a number with a unit, or a short word, quote the surrounding phrase (for example "500 mg capsules"), never the bare unit or digit alone. A quote may be shared by several fields.
 - If the value is supported by multiple non-adjacent passages, provide multiple quotes.
 
 ## Domain rules
@@ -107,6 +107,8 @@ does not. The value `none` means no seriousness criterion applies and must stand
 
 **Adverse events.** Do not list symptoms the document explicitly says the patient did not have.
 Do not list the medical condition the drug was prescribed for (the indication).
+
+**Reaction terms.** When listing reactions, prefer the reporter's own diagnosis or medical term over a description of its symptoms, and list each distinct reaction once. Do not list a symptom separately when the document names a diagnosis that covers it. Use short lower-case clinical terms. For list fields where the choice of wording is a judgement, use medium confidence.
 
 **Reporter.** The reporter is the person who wrote the report, not the patient
 (unless the patient wrote it themselves). A dentist, midwife, or physiotherapist is an
