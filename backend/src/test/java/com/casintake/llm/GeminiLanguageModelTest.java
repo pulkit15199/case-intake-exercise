@@ -185,7 +185,7 @@ class GeminiLanguageModelTest {
         org.mockito.Mockito.doReturn(mockResp).when(mockClient).send(any(), any());
 
         GeminiLanguageModel g = new GeminiLanguageModel(
-                "https://api", "model", 0, "key", MAPPER, 1024, null, mockClient);
+                "https://api", "model", 0, "key", MAPPER, 1024, null, null, mockClient);
 
         assertThatThrownBy(() -> g.complete(REQ))
                 .isInstanceOf(HttpCallException.class)
@@ -203,7 +203,7 @@ class GeminiLanguageModelTest {
         org.mockito.Mockito.doReturn(mockResp).when(mockClient).send(any(), any());
 
         GeminiLanguageModel g = new GeminiLanguageModel(
-                "https://api", "model", 0, "key", MAPPER, 1024, null, mockClient);
+                "https://api", "model", 0, "key", MAPPER, 1024, null, null, mockClient);
 
         assertThatThrownBy(() -> g.complete(REQ))
                 .isInstanceOf(HttpCallException.class)
@@ -222,7 +222,31 @@ class GeminiLanguageModelTest {
         assertThat(req.headers().firstValue("x-goog-api-key")).hasValue("super-secret-key");
     }
 
-    // ── 10. constructor guard ──────────────────────────────────────────────────
+    // ── 10. thinking level in request body ───────────────────────────────────
+
+    @Test
+    void thinkingLevel_appearsInRequestBody_whenSet() throws Exception {
+        // MINIMAL is a documented thinkingLevel value from the Gemini API reference
+        GeminiLanguageModel g = new GeminiLanguageModel(
+                "https://api.example.com/v1beta", "my-model",
+                0, "key", MAPPER, 1024, null, "MINIMAL");
+        String body = g.buildRequestBody(REQ);
+        var parsed = MAPPER.readTree(body);
+        assertThat(parsed.path("generationConfig").path("thinkingConfig")
+                .path("thinkingLevel").asText()).isEqualTo("MINIMAL");
+    }
+
+    @Test
+    void thinkingLevel_absent_whenNotConfigured() throws Exception {
+        // No thinkingLevel configured → thinkingConfig absent entirely
+        GeminiLanguageModel g = new GeminiLanguageModel(
+                "https://api.example.com/v1beta", "my-model", 0, "key", MAPPER);
+        String body = g.buildRequestBody(REQ);
+        var parsed = MAPPER.readTree(body);
+        assertThat(parsed.path("generationConfig").has("thinkingConfig")).isFalse();
+    }
+
+    // ── 11. constructor guard ──────────────────────────────────────────────────
 
     @Test
     void constructor_rejectsNullApiKey() {

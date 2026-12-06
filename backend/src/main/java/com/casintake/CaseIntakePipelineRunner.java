@@ -57,6 +57,10 @@ public class CaseIntakePipelineRunner implements ApplicationRunner, ExitCodeGene
     @Value("${llm.thinking-budget:#{null}}")
     private Integer llmThinkingBudget;
 
+    /** Optional thinking level (MINIMAL, LOW, MEDIUM, HIGH, XHIGH — Gemini 3+ only). */
+    @Value("${llm.thinking-level:#{null}}")
+    private String llmThinkingLevel;
+
     private volatile int exitCode = 0;
 
     @Override
@@ -89,7 +93,7 @@ public class CaseIntakePipelineRunner implements ApplicationRunner, ExitCodeGene
                     .toList();
         }
 
-        Pipeline.PipelineSummary summary = new Pipeline(model, catalog, outDir, mapper)
+        Pipeline.PipelineSummary summary = new Pipeline(model, catalog, outDir, fixturesDir, mapper)
                 .run(docs, only, effectiveForce, System.out);
         summary.print(System.out);
 
@@ -112,7 +116,7 @@ public class CaseIntakePipelineRunner implements ApplicationRunner, ExitCodeGene
         }
         GeminiLanguageModel gemini = new GeminiLanguageModel(
                 llmBaseUrl, llmModel, llmRpm, apiKey, mapper,
-                llmMaxOutputTokens, llmThinkingBudget);
+                llmMaxOutputTokens, llmThinkingBudget, llmThinkingLevel);
         RetryingLanguageModel retrying = new RetryingLanguageModel(
                 gemini, props.getMaxAttempts(), llmRpm,
                 Clock.systemUTC(),

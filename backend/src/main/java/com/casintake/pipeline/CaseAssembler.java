@@ -43,16 +43,18 @@ public class CaseAssembler {
         // Collect catalog ids for quick lookup
         Map<String, CatalogField> catalogIndex = catalog.fieldIndex();
 
-        List<AssembledCase> cases = parsed.cases().stream()
-                .map(c -> assembleCase(c, catalogIndex, flags))
-                .toList();
+        List<AssembledCase> cases = new ArrayList<>();
+        for (int i = 0; i < parsed.cases().size(); i++) {
+            cases.add(assembleCase(parsed.cases().get(i), i, catalogIndex, flags));
+        }
 
         return new AssembledDocument(documentId, catalog.catalogVersion(), model, flags, cases);
     }
 
     // ── case assembly ─────────────────────────────────────────────────────────
 
-    private AssembledCase assembleCase(CaseResult caseResult, Map<String, CatalogField> catalogIndex,
+    private AssembledCase assembleCase(CaseResult caseResult, int assignedIndex,
+                                       Map<String, CatalogField> catalogIndex,
                                        List<String> docFlags) {
         // Report fields in the reply that are not in the catalog
         List<String> extra = caseResult.fields().keySet().stream()
@@ -73,7 +75,7 @@ public class CaseAssembler {
             fields.put(catalogField.id(), assembled);
         }
 
-        return new AssembledCase(caseResult.caseIndex(), caseResult.label(), fields);
+        return new AssembledCase(assignedIndex, caseResult.label(), fields);
     }
 
     // ── field assembly ────────────────────────────────────────────────────────

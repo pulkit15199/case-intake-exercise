@@ -91,9 +91,10 @@ class PipelineRunnerTest {
     // ── helpers ───────────────────────────────────────────────────────────────
 
     private static Pipeline livePipeline(LanguageModel inner, Path tmp) {
+        Path fixturesDir = tmp.resolve("fixtures");
         return new Pipeline(
-                new RecordingLanguageModel(inner, tmp.resolve("fixtures"), MAPPER),
-                MINI, tmp.resolve("out"), MAPPER);
+                new RecordingLanguageModel(inner, fixturesDir, MAPPER),
+                MINI, tmp.resolve("out"), fixturesDir, MAPPER);
     }
 
     private static Path writeDoc(Path tmp, String docId) throws Exception {
@@ -216,13 +217,17 @@ class PipelineRunnerTest {
         assertThat(out.path("cases").size()).isEqualTo(0);
     }
 
-    // ── 7. resume — skips existing output ────────────────────────────────────
+    // ── 7. resume — skips only when both output AND fixture exist ─────────────
 
     @Test
-    void resume_skips_existing_output(@TempDir Path tmp) throws Exception {
-        Path outDir = tmp.resolve("out");
+    void resume_skips_when_output_and_fixture_both_exist(@TempDir Path tmp) throws Exception {
+        // Create both the existing output AND the extract fixture
+        Path outDir      = tmp.resolve("out");
+        Path fixturesDir = tmp.resolve("fixtures");
         Files.createDirectories(outDir);
+        Files.createDirectories(fixturesDir.resolve("DOC1"));
         Files.writeString(outDir.resolve("DOC1.json"), "{}");
+        Files.writeString(fixturesDir.resolve("DOC1/extract.json"), "{}");
 
         FakeModel fake = new FakeModel(); // must not be called
         Pipeline.PipelineSummary result = livePipeline(fake, tmp)
@@ -230,6 +235,22 @@ class PipelineRunnerTest {
 
         assertThat(result.skipped()).containsExactly("DOC1");
         assertThat(fake.calls).isEqualTo(0);
+    }
+
+    @Test
+    void resume_reruns_when_output_exists_but_fixture_missing(@TempDir Path tmp) throws Exception {
+        // Output exists but no fixture → the previous run was not fully recorded; re-run
+        Path outDir = tmp.resolve("out");
+        Files.createDirectories(outDir);
+        Files.writeString(outDir.resolve("DOC1.json"), "{}");
+        // No fixture created
+
+        FakeModel fake = new FakeModel(new ModelResponse(okReply(), "test-model"));
+        Pipeline.PipelineSummary result = livePipeline(fake, tmp)
+                .run(List.of(writeDoc(tmp, "DOC1")), Set.of(), false, QUIET);
+
+        assertThat(result.succeeded()).containsExactly("DOC1");
+        assertThat(fake.calls).isEqualTo(1);
     }
 
     // ── 8. replay produces byte-identical output as live ──────────────────────

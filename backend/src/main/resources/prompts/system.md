@@ -28,6 +28,12 @@ A document can legitimately have no case — for example, a complaint about a da
 Return one case per patient.
 If the document describes reactions in two patients, return two cases with `multiple_patients` in flags.
 
+## Case label
+
+For each case, provide a short human-readable `label` that identifies the patient — for
+example `"Mrs M.K."`, `"infant"`, or `"Patient 1"` if no name is available.
+The label is for reviewer display only and does not need to be unique across documents.
+
 ## Field statuses
 
 Every field defined in the catalog must appear in every case with exactly one of three statuses:
@@ -53,6 +59,13 @@ Use only the confidence levels defined in the catalog:
 
 A computed or relative value — for example, a date calculated from "three days earlier" — must never have confidence `high`.
 When in doubt, use a lower confidence or `unknown`.
+
+**Judgement and computation rule.** If the value follows from the text only through your own
+judgement or a computation — for example, classifying "admitted for observation" as a
+hospitalisation, computing a date from a relative time such as "three days earlier", or
+choosing between two plausible readings of an ambiguous phrase — use `medium` or `low`
+confidence and explain the reasoning briefly in the `note` field.
+Use `high` only when the text states the value directly and no interpretation is required.
 
 ## Quotes
 

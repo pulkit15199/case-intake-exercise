@@ -55,32 +55,53 @@ public class GeminiLanguageModel implements LanguageModel {
     private final ObjectMapper mapper;
     private final int maxOutputTokens;
     private final Integer thinkingBudget; // null = do not set thinkingConfig
+    private final String  thinkingLevel;  // null = do not set; e.g. "MINIMAL", "LOW", "MEDIUM"
     private final AtomicBoolean first429Logged = new AtomicBoolean(false);
 
     // ── public constructors ───────────────────────────────────────────────────
 
     /**
-     * @param baseUrl          e.g. {@code https://generativelanguage.googleapis.com/v1beta}
-     * @param model            e.g. {@code gemini-flash-latest}
-     * @param requestsPerMinute rate limit (enforced by {@link RetryingLanguageModel})
-     * @param apiKey           value of {@code LLM_API_KEY}; must be non-blank
-     * @param mapper           Jackson ObjectMapper
      * @param maxOutputTokens  maximum tokens to generate per call
      * @param thinkingBudget   thinking-token budget, or {@code null} to omit {@code thinkingConfig}
+     * @param thinkingLevel    thinking level (e.g. {@code "MINIMAL"}, {@code "LOW"}), or {@code null};
+     *                         uses documented values from the Gemini API reference:
+     *                         MINIMAL, LOW, MEDIUM, HIGH, XHIGH.
+     *                         Only for Gemini 3+ models — an error is returned for older models.
      */
+    public GeminiLanguageModel(
+            String baseUrl, String model, int requestsPerMinute,
+            String apiKey, ObjectMapper mapper,
+            int maxOutputTokens, Integer thinkingBudget, String thinkingLevel) {
+        this(baseUrl, model, requestsPerMinute, apiKey, mapper,
+             maxOutputTokens, thinkingBudget, thinkingLevel, newProductionHttpClient());
+    }
+
+    /** Constructor for {@code maxOutputTokens} and {@code thinkingBudget} without thinking level. */
     public GeminiLanguageModel(
             String baseUrl, String model, int requestsPerMinute,
             String apiKey, ObjectMapper mapper,
             int maxOutputTokens, Integer thinkingBudget) {
         this(baseUrl, model, requestsPerMinute, apiKey, mapper,
-             maxOutputTokens, thinkingBudget, HttpClient.newHttpClient());
+             maxOutputTokens, thinkingBudget, null, newProductionHttpClient());
     }
 
     /** Backward-compatible 5-arg constructor used in existing tests and configurations. */
     public GeminiLanguageModel(
             String baseUrl, String model, int requestsPerMinute,
             String apiKey, ObjectMapper mapper) {
-        this(baseUrl, model, requestsPerMinute, apiKey, mapper, 8192, null);
+        this(baseUrl, model, requestsPerMinute, apiKey, mapper, 8192, null, null,
+             newProductionHttpClient());
+    }
+
+    /**
+     * Creates an {@link HttpClient} configured for production: 60-second connect timeout
+     * so a stalled TCP handshake is detected promptly.  The per-request read timeout
+     * (300 s) is set on each {@link HttpRequest} in {@link #buildHttpRequest}.
+     */
+    private static HttpClient newProductionHttpClient() {
+        return HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(60))
+                .build();
     }
 
     // ── package-private constructor for tests (injectable HttpClient) ─────────
@@ -88,7 +109,8 @@ public class GeminiLanguageModel implements LanguageModel {
     GeminiLanguageModel(
             String baseUrl, String model, int requestsPerMinute,
             String apiKey, ObjectMapper mapper,
-            int maxOutputTokens, Integer thinkingBudget, HttpClient httpClient) {
+            int maxOutputTokens, Integer thinkingBudget, String thinkingLevel,
+            HttpClient httpClient) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException(
                     "LLM_API_KEY environment variable is not set or empty. "
@@ -101,6 +123,7 @@ public class GeminiLanguageModel implements LanguageModel {
         this.mapper           = mapper;
         this.maxOutputTokens  = maxOutputTokens;
         this.thinkingBudget   = thinkingBudget;
+        this.thinkingLevel    = thinkingLevel;
         this.httpClient       = httpClient;
     }
 
@@ -150,11 +173,13 @@ public class GeminiLanguageModel implements LanguageModel {
         return HttpRequest.newBuilder(uri)
                 .header("Content-Type", "application/json")
                 .header("x-goog-api-key", apiKey)   // key in header ONLY, never in URL
+                .timeout(Duration.ofSeconds(300))    // D08 is ~12 k chars; allow 300 s
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
     }
 
-    private String buildRequestBody(ModelRequest request) {
+    /** Package-private so tests can inspect the generated request JSON. */
+    String buildRequestBody(ModelRequest request) {
         try {
             ObjectNode root = mapper.createObjectNode();
 
@@ -187,12 +212,13 @@ public class GeminiLanguageModel implements LanguageModel {
                 genConfig.set("responseJsonSchema", mapper.readTree(request.responseSchema()));
             }
 
-            if (thinkingBudget != null) {
-                // thinkingBudget is the documented field name (from the Gemini API reference:
-                // generationConfig.thinkingConfig.thinkingBudget). Only set when explicitly
-                // configured — sending it for a model that does not support thinking causes an error.
-                ObjectNode thinkingConfig = mapper.createObjectNode()
-                        .put("thinkingBudget", thinkingBudget);
+            if (thinkingBudget != null || thinkingLevel != null) {
+                // thinkingBudget and thinkingLevel are the documented field names from the
+                // Gemini API reference (generationConfig.thinkingConfig.*).
+                // Only send for models that support thinking; older models return an error.
+                ObjectNode thinkingConfig = mapper.createObjectNode();
+                if (thinkingBudget != null) thinkingConfig.put("thinkingBudget", thinkingBudget);
+                if (thinkingLevel  != null) thinkingConfig.put("thinkingLevel",  thinkingLevel);
                 genConfig.set("thinkingConfig", thinkingConfig);
             }
 
@@ -276,7 +302,7 @@ public class GeminiLanguageModel implements LanguageModel {
             Integer totalTokens     = intOrNull(usage, "totalTokenCount");
 
             return new ModelResponse(text.toString(), fullModel,
-                    promptTokens, candidateTokens, thoughtsTokens, totalTokens);
+                    promptTokens, candidateTokens, thoughtsTokens, totalTokens, 0);
 
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to parse Gemini response body", e);

@@ -2,11 +2,12 @@ package com.casintake.llm;
 
 /**
  * The raw output from one language model call.
- * {@code text} is the full response body exactly as the model returned it, before any
- * JSON parsing or validation.
+ * {@code text} is the full response body before any JSON parsing or validation.
  * {@code model} identifies the provider and model, e.g. {@code google/gemini-3.8-flash}.
- * Token-count fields are populated by {@link GeminiLanguageModel} from the response's
- * {@code usageMetadata}; they are {@code null} in test stubs and replay responses.
+ * Token-count fields come from the response's {@code usageMetadata} and are {@code null}
+ * in test stubs and replay responses.
+ * {@code retryCount} is the number of times {@link RetryingLanguageModel} had to retry
+ * before this response was returned (0 on a first-attempt success).
  */
 public record ModelResponse(
         String text,
@@ -14,13 +15,14 @@ public record ModelResponse(
         Integer promptTokenCount,
         Integer candidateTokenCount,
         Integer thoughtsTokenCount,
-        Integer totalTokenCount) {
+        Integer totalTokenCount,
+        int retryCount) {
 
     /**
-     * Convenience constructor for contexts where token counts are not available,
-     * such as test stubs, {@link RecordingLanguageModel}, and {@link ReplayLanguageModel}.
+     * Convenience constructor for contexts where token counts and retry count are not
+     * available: test stubs, {@link RecordingLanguageModel}, {@link ReplayLanguageModel}.
      */
     public ModelResponse(String text, String model) {
-        this(text, model, null, null, null, null);
+        this(text, model, null, null, null, null, 0);
     }
 }

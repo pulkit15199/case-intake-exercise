@@ -50,18 +50,33 @@ public class Pipeline {
     private final LanguageModel model;
     private final FieldCatalog  catalog;
     private final Path          outDir;
+    /**
+     * Base directory for recorded fixtures.  When non-null (live mode), the skip-on-resume
+     * check requires both the output file AND the extract fixture to exist.  When null
+     * (replay mode is force=true so this path is never reached), the output check alone
+     * would apply.
+     */
+    private final Path          fixturesBase;
     private final ObjectMapper  mapper;
     private final PromptBuilder promptBuilder;
     private final ResponseParser parser;
 
+    /** Constructor for live mode: knows where fixtures are written. */
     public Pipeline(LanguageModel model, FieldCatalog catalog,
-                    Path outDir, ObjectMapper mapper) {
+                    Path outDir, Path fixturesBase, ObjectMapper mapper) {
         this.model         = model;
         this.catalog       = catalog;
         this.outDir        = outDir;
+        this.fixturesBase  = fixturesBase;
         this.mapper        = mapper;
         this.promptBuilder = new PromptBuilder(catalog);
         this.parser        = new ResponseParser(mapper);
+    }
+
+    /** Backward-compatible constructor (no fixture tracking). */
+    public Pipeline(LanguageModel model, FieldCatalog catalog,
+                    Path outDir, ObjectMapper mapper) {
+        this(model, catalog, outDir, null, mapper);
     }
 
     // ── main loop ─────────────────────────────────────────────────────────────
@@ -83,8 +98,8 @@ public class Pipeline {
             if (!only.isEmpty() && !only.contains(docId)) continue;
 
             Path outPath = outDir.resolve(docId + ".json");
-            if (Files.exists(outPath) && !force) {
-                log.printf("[SKIP] %s%n", docId);
+            if (!force && shouldSkip(docId, outPath)) {
+                log.printf("[SKIP] %s — output and fixture both exist, use --force to redo%n", docId);
                 skipped.add(docId);
                 continue;
             }
@@ -109,7 +124,8 @@ public class Pipeline {
             }
         }
 
-        summary(log, succeeded, skipped, failed);
+        // Summary is printed by the caller (CaseIntakePipelineRunner or PipelineSummary.print).
+        // Do not print here — that would print twice when the runner also calls summary.print().
         return new PipelineSummary(
                 List.copyOf(succeeded), List.copyOf(skipped), List.copyOf(failed));
     }
@@ -205,10 +221,20 @@ public class Pipeline {
     }
 
     private static void logTokens(ModelResponse response, PrintStream log) {
-        if (response.promptTokenCount() != null) {
-            log.printf("       tokens: prompt=%d output=%d%n",
-                    response.promptTokenCount(), response.candidateTokenCount());
+        if (response.promptTokenCount() == null) return;
+        StringBuilder sb = new StringBuilder("       tokens:");
+        sb.append(" prompt=").append(response.promptTokenCount());
+        sb.append(" output=").append(response.candidateTokenCount());
+        if (response.thoughtsTokenCount() != null && response.thoughtsTokenCount() > 0) {
+            sb.append(" thoughts=").append(response.thoughtsTokenCount());
         }
+        if (response.totalTokenCount() != null) {
+            sb.append(" total=").append(response.totalTokenCount());
+        }
+        if (response.retryCount() > 0) {
+            sb.append("  retries=").append(response.retryCount());
+        }
+        log.println(sb);
     }
 
     static String docId(Path path) {
@@ -220,12 +246,15 @@ public class Pipeline {
         return (System.currentTimeMillis() - startMs) / 1000.0;
     }
 
-    private static void summary(PrintStream log,
-                                 List<String> succeeded, List<String> skipped,
-                                 List<String> failed) {
-        log.printf("%n=== Pipeline summary ===%n");
-        log.printf("Succeeded: %d   Skipped: %d   Failed: %d%n",
-                succeeded.size(), skipped.size(), failed.size());
-        if (!failed.isEmpty()) log.println("Failed: " + failed);
+    /**
+     * Returns true when this document should be skipped (resume behaviour).
+     * In live mode (fixturesBase is set), skips only when BOTH the output file AND the
+     * extract fixture already exist, meaning the full round trip was recorded.
+     * If the fixture is missing, re-run to record the exchange.
+     */
+    private boolean shouldSkip(String docId, Path outPath) {
+        if (!Files.exists(outPath)) return false;
+        if (fixturesBase == null) return true;
+        return Files.exists(fixturesBase.resolve(docId).resolve("extract.json"));
     }
 }

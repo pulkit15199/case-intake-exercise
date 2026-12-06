@@ -17,7 +17,7 @@ public class PipelineProperties {
     private String documents   = "../documents";
     private String fixtures    = "../fixtures";
     private String out         = "../out";
-    private int    maxAttempts = 3;
+    private int    maxAttempts = 5;
 
     public String getMode()        { return mode; }
     public String getCatalog()     { return catalog; }
