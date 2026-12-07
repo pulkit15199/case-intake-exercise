@@ -1,6 +1,12 @@
-# Design seed (give this to Kiro spec mode, then refine)
-Flow: documents/*.txt + catalog -> PromptBuilder -> LanguageModel (live | recording | replay) -> ResponseParser -> QuoteLocator -> Validator -> CaseAssembler -> out/<ID>.json -> API -> React review UI.
+# System design
 
-Components: CatalogLoader, PromptBuilder, ResponseSchemaBuilder, LanguageModel(+Gemini, Recording, Replay), RetryingThrottledClient, ResponseParser, QuoteLocator, FieldValidator, CaseAssembler, OutputWriter, PipelineRunner, DocumentRepository (reads out/), CatalogController, DocumentController.
+Flow: `documents/*.txt` + `catalog/field_catalog.json` → PromptBuilder → LanguageModel (live | recording | replay) → ResponseParser → QuoteLocator → FieldValidator → CaseAssembler → `out/<ID>.json` → REST API → React review UI.
 
-Invariants: every catalog field present in every case; extracted => value+confidence+provenance>=1; no field id in code; no key in repo; replay deterministic.
+Key components: CatalogLoader, PromptBuilder, ResponseSchemaBuilder, LanguageModel (+ GeminiLanguageModel, RecordingLanguageModel, ReplayLanguageModel, RetryingLanguageModel), ResponseParser, QuoteLocator, FieldValidator, CaseAssembler, OutputWriter, Pipeline, CaseIntakePipelineRunner, CatalogController, DocumentController.
+
+Invariants:
+- Every catalog field present in every case output
+- `extracted` status requires value + confidence + at least one locatable quote
+- No field id hardcoded in Java or TypeScript source
+- No API key stored in the repository
+- Replay is deterministic given the same fixtures and catalog

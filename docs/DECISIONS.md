@@ -1,4 +1,4 @@
-# Decisions log (feeds NOTES.md and your interview answers)
+# Decisions log
 Format: Date | Decision | Alternatives | Why | Trade-off
 
 1. Quotes from model, positions computed in code | trust model offsets | LLMs miscount characters; provenance is 15 points | need a tolerant matcher (case/whitespace)

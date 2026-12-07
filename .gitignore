@@ -25,4 +25,4 @@ build-only.bat
 scratch-pipeline.jar
 frontend/t*.txt
 frontend/test-*.txt
-frontend/readme-verify-test.txt
+.kiro/steering/learning-mode.md
