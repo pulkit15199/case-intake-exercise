@@ -31,6 +31,7 @@ export function FieldRow({ catalogField, field, isSelected, isAttention, onSelec
       aria-pressed={isSelected}
       aria-label={`${catalogField.label}: ${field.status}`}
       data-attention={isAttention ? 'true' : undefined}
+      data-field-id={catalogField.id}
     >
       {/* Top row: label + badges */}
       <div className={styles.top}>

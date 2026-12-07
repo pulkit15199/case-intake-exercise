@@ -13,6 +13,13 @@ export interface Highlight {
   start: number;
   /** Exclusive Unicode code-point offset. */
   end: number;
+  /**
+   * The catalog field id that produced this highlight.  Comes from catalog
+   * data at runtime — never a string literal in source code.
+   * When present, `HighlightedText` writes it as `data-field-id` on the
+   * rendered `<mark>` so click events can be traced back to the field.
+   */
+  fieldId?: string;
 }
 
 export interface TextSegment {
@@ -20,12 +27,21 @@ export interface TextSegment {
   highlighted: boolean;
   /** Code-point index of the first character — used as React key. */
   cpStart: number;
+  /**
+   * The fieldId of the highlight that produced this segment.
+   * Present only when `highlighted` is true and the input highlight carried
+   * a `fieldId`.
+   */
+  fieldId?: string;
 }
 
 /**
  * Splits `text` into segments by applying `highlights`.
  * Adjacent or overlapping ranges are merged automatically.
  * Returns an empty array when `text` is empty.
+ *
+ * When multiple highlights overlap at a position the last one in the array
+ * wins for the `fieldId` assignment.
  */
 export function buildSegments(text: string, highlights: Highlight[]): TextSegment[] {
   if (text === '') return [];
@@ -47,6 +63,18 @@ export function buildSegments(text: string, highlights: Highlight[]): TextSegmen
     }
   }
 
+  /**
+   * Returns the fieldId of the last highlight that covers `cpPos`.
+   * Last-wins matches the mask-building order above.
+   */
+  function fieldIdAt(cpPos: number): string | undefined {
+    for (let i = highlights.length - 1; i >= 0; i--) {
+      const h = highlights[i];
+      if (h.start <= cpPos && h.end > cpPos) return h.fieldId;
+    }
+    return undefined;
+  }
+
   // Walk the mask, emitting one segment per run of same state
   const segments: TextSegment[] = [];
   let i = 0;
@@ -58,6 +86,7 @@ export function buildSegments(text: string, highlights: Highlight[]): TextSegmen
       text: codePoints.slice(start, i).join(''),
       highlighted: isHl,
       cpStart: start,
+      fieldId: isHl ? fieldIdAt(start) : undefined,
     });
   }
   return segments;

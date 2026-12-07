@@ -13,9 +13,10 @@ export default function App() {
   const { state: catalogState, retry: retryCatalog } = useApi('catalog', fetchCatalog);
   const { state: docsState, retry: retryDocs } = useApi('docs', fetchDocuments);
 
-  const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
-  const [highlights, setHighlights] = useState<Highlight[]>([]);
-  const [animKey, setAnimKey] = useState(0);
+  const [selectedDocId, setSelectedDocId]     = useState<string | null>(null);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [highlights, setHighlights]           = useState<Highlight[]>([]);
+  const [animKey, setAnimKey]                 = useState(0);
 
   // Auto-select first document when list loads
   useEffect(() => {
@@ -38,8 +39,15 @@ export default function App() {
     setAnimKey(key);
   }, []);
 
+  /** Shared field-selection handler: called by both FieldsPane and DocumentPane. */
+  const handleSelectField = useCallback((fieldId: string) => {
+    // Empty string is used as a "clear" signal when switching cases
+    setSelectedFieldId(fieldId || null);
+  }, []);
+
   const handleSelectDoc = useCallback((id: string) => {
     setSelectedDocId(id);
+    setSelectedFieldId(null);
     setHighlights([]);
   }, []);
 
@@ -89,14 +97,12 @@ export default function App() {
 
   if (!catalog || !selectedDocId) return null;
 
-  // ── Derive document text and extraction ───────────────────────────────────
+  // Field ids in catalog definition order — derived from catalog data, not literals
+  const fieldOrder = catalog.fields.map(f => f.id);
+
   const docTitle = documents.find(d => d.id === selectedDocId)?.title ?? selectedDocId;
-
-  const docText =
-    docState.status === 'success' ? docState.data.text : '';
-
-  const extraction =
-    docState.status === 'success' ? (docState.data.extraction ?? null) : null;
+  const docText  = docState.status === 'success' ? docState.data.text : '';
+  const extraction = docState.status === 'success' ? (docState.data.extraction ?? null) : null;
 
   return (
     <div className={styles.app}>
@@ -125,6 +131,9 @@ export default function App() {
             text={docText}
             highlights={highlights}
             animationKey={animKey}
+            onFieldSelect={handleSelectField}
+            fieldOrder={fieldOrder}
+            selectedFieldId={selectedFieldId}
           />
         )}
 
@@ -137,6 +146,8 @@ export default function App() {
           <FieldsPane
             catalog={catalog}
             extraction={extraction}
+            selectedFieldId={selectedFieldId}
+            onSelectField={handleSelectField}
             onHighlightsChange={handleHighlightsChange}
           />
         )}

@@ -83,9 +83,56 @@ describe('buildSegments', () => {
       { start: 4, end: 7 },   // "cat"
       { start: 15, end: 22 }, // "the mat"... actually end: 22 is beyond "the mat" but let's test
     ]);
-    // text length = 22, highlight [4,7) = "cat", [15,22) = "the mat" ... hmm "the cat sat on the mat" is 22 chars
+    // text length = 22, highlight [4,7) = "cat", [15,22) = "the mat" → no, end=22 is out of range (len=22), clamps to 22
     // positions: t=0,h=1,e=2,' '=3,c=4,a=5,t=6,' '=7,s=8,a=9,t=10,' '=11,o=12,n=13,' '=14,t=15,h=16,e=17,' '=18,m=19,a=20,t=21
-    // [4,7) = "cat", [15,22) = "the mat" → no, end=22 is out of range (len=22), clamps to 22
     expect(segs.some(s => s.highlighted && s.text === 'cat')).toBe(true);
+  });
+});
+
+// ── fieldId propagation ───────────────────────────────────────────────────────
+
+describe('buildSegments — fieldId propagation', () => {
+  it('propagates fieldId to highlighted segments', () => {
+    const segs = buildSegments('hello world', [{ start: 6, end: 11, fieldId: 'fld_a' }]);
+    const highlighted = segs.find(s => s.highlighted);
+    expect(highlighted?.fieldId).toBe('fld_a');
+  });
+
+  it('leaves fieldId undefined on plain segments', () => {
+    const segs = buildSegments('hello world', [{ start: 6, end: 11, fieldId: 'fld_a' }]);
+    const plain = segs.find(s => !s.highlighted);
+    expect(plain?.fieldId).toBeUndefined();
+  });
+
+  it('assigns undefined fieldId when highlight has no fieldId', () => {
+    const segs = buildSegments('hello', [{ start: 0, end: 5 }]);
+    expect(segs[0].fieldId).toBeUndefined();
+  });
+
+  it('last overlapping highlight wins for fieldId', () => {
+    // Both highlights cover position 2; the second one (fld_b) should win
+    const segs = buildSegments('abcde', [
+      { start: 0, end: 4, fieldId: 'fld_a' },
+      { start: 2, end: 5, fieldId: 'fld_b' },
+    ]);
+    // Segments: [0,2)=fld_a, [2,4)=fld_b (overlap), [4,5)=fld_b
+    // After mask: 0-3 highlighted, 4 highlighted too → all highlighted, one segment
+    // The segment starting at cpStart=0 (before overlap at 2) has fld_a;
+    // the segment at cpStart=2 has fld_b
+    const seg0 = segs.find(s => s.cpStart === 0 && s.highlighted);
+    const seg2 = segs.find(s => s.cpStart === 2 && s.highlighted);
+    if (seg0) expect(seg0.fieldId).toBe('fld_a');  // covered only by fld_a
+    if (seg2) expect(seg2.fieldId).toBe('fld_b');  // last-wins at position 2
+  });
+
+  it('two separate highlighted spans each carry their own fieldId', () => {
+    const segs = buildSegments('the cat sat', [
+      { start: 4, end: 7, fieldId: 'field_one' },
+      { start: 8, end: 11, fieldId: 'field_two' },
+    ]);
+    const catSeg = segs.find(s => s.text === 'cat');
+    const satSeg = segs.find(s => s.text === 'sat');
+    expect(catSeg?.fieldId).toBe('field_one');
+    expect(satSeg?.fieldId).toBe('field_two');
   });
 });

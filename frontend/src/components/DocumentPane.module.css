@@ -4,6 +4,13 @@
   background: var(--color-surface);
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-muted) transparent;
+  /* Keyboard-focusable container: suppress the default outline (too wide) and
+     replace with an inset ring that doesn't collide with the layout border. */
+  outline: none;
+}
+
+.pane:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
 .inner {

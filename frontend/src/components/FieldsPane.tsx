@@ -9,24 +9,85 @@ import styles from './FieldsPane.module.css';
 interface Props {
   catalog: CatalogResponse;
   extraction: ExtractionOutput | null;
+  /** Currently selected field id — controlled by the parent (App). */
+  selectedFieldId: string | null;
+  /** Called when any field is selected (row click, Jump button, or external). */
+  onSelectField: (fieldId: string) => void;
+  /** Called with updated highlights whenever the selection or case changes. */
   onHighlightsChange: (highlights: Highlight[], animKey: number) => void;
 }
 
-export function FieldsPane({ catalog, extraction, onHighlightsChange }: Props) {
+export function FieldsPane({
+  catalog,
+  extraction,
+  selectedFieldId,
+  onSelectField,
+  onHighlightsChange,
+}: Props) {
   const [activeCaseIndex, setActiveCaseIndex] = useState(0);
-  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [attentionFirst, setAttentionFirst] = useState(false);
-  const [animKey, setAnimKey] = useState(0);
-  /** Incremented by the attention button to trigger a scroll after re-render. */
   const [scrollTrigger, setScrollTrigger] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  /**
+   * Monotonically-increasing animation key for the highlight pulse.
+   * A ref avoids stale-closure issues inside useEffect while still letting us
+   * pass the new value synchronously to onHighlightsChange.
+   */
+  const animKeyRef = useRef(0);
 
-  /** After attentionFirst is enabled by the button, scroll to the first flagged field. */
+  // ── Sync highlights + scroll-to-row whenever the selection changes ──────────
+  //
+  // This single effect is the source of truth for highlight computation.
+  // It fires whether the selection came from a field row click, a mark click
+  // in the document pane, or keyboard navigation — the caller always goes
+  // through App's selectedFieldId state.
+  const casesRef = useRef(extraction?.cases ?? []);
+  casesRef.current = extraction?.cases ?? [];
+  const activeCaseIndexRef = useRef(activeCaseIndex);
+  activeCaseIndexRef.current = activeCaseIndex;
+
+  useEffect(() => {
+    const cases = casesRef.current;
+    const safeIdx = Math.min(activeCaseIndexRef.current, cases.length - 1);
+    const activeCase = cases[safeIdx] ?? null;
+
+    if (!selectedFieldId || !activeCase) {
+      return;
+    }
+
+    const f = activeCase.fields[selectedFieldId];
+    const newHighlights: Highlight[] =
+      f?.status === 'extracted'
+        ? f.provenance.map(p => ({
+            start: p.start,
+            end: p.end,
+            // fieldId comes from catalog data (the key in the fields map), not a literal
+            fieldId: selectedFieldId,
+          }))
+        : [];
+
+    animKeyRef.current += 1;
+    onHighlightsChange(newHighlights, animKeyRef.current);
+
+    // Scroll the field row into view.  data-field-id is set by FieldRow.
+    if (scrollRef.current) {
+      // selectedFieldId is a runtime value from catalog data, never a literal
+      const row = scrollRef.current.querySelector(`[data-field-id="${selectedFieldId}"]`);
+      row?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  // selectedFieldId is the only intentional trigger; other values are
+  // read through refs to avoid stale closures without re-running the effect.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedFieldId]);
+
+  // ── Scroll to first attention field when the button is clicked ──────────────
   useEffect(() => {
     if (scrollTrigger === 0 || !scrollRef.current) return;
     const first = scrollRef.current.querySelector('[data-attention="true"]');
     first?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [scrollTrigger]);
+
+  // ── Early-return states ─────────────────────────────────────────────────────
 
   if (!extraction) {
     return (
@@ -58,21 +119,15 @@ export function FieldsPane({ catalog, extraction, onHighlightsChange }: Props) {
   }).length;
 
   function handleSelectField(fieldId: string) {
-    const f = activeCase.fields[fieldId];
-    const highlights: Highlight[] =
-      f?.status === 'extracted'
-        ? f.provenance.map(p => ({ start: p.start, end: p.end }))
-        : [];
-    const nextKey = animKey + 1;
-    setAnimKey(nextKey);
-    setSelectedFieldId(fieldId);
-    onHighlightsChange(highlights, nextKey);
+    // Delegate upward; the useEffect above reacts to the resulting prop change.
+    onSelectField(fieldId);
   }
 
   function handleCaseChange(index: number) {
     setActiveCaseIndex(index);
-    setSelectedFieldId(null);
-    onHighlightsChange([], animKey);
+    onSelectField('');   // clear selection on case switch
+    animKeyRef.current += 1;
+    onHighlightsChange([], animKeyRef.current);
   }
 
   function handleAttentionClick() {

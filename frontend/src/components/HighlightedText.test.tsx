@@ -52,4 +52,25 @@ describe('HighlightedText', () => {
     render(<HighlightedText text={'a\u{1F31F}b'} highlights={[{ start: 1, end: 2 }]} />);
     expect(document.querySelector('mark')?.textContent).toBe('\u{1F31F}');
   });
+
+  it('sets data-field-id on <mark> when the highlight carries a fieldId', () => {
+    const { container } = render(
+      <HighlightedText
+        text="hello world"
+        highlights={[{ start: 6, end: 11, fieldId: 'some_catalog_field' }]}
+      />,
+    );
+    const mark = container.querySelector('mark');
+    expect(mark).not.toBeNull();
+    expect(mark?.dataset.fieldId).toBe('some_catalog_field');
+  });
+
+  it('omits data-field-id from <mark> when the highlight has no fieldId', () => {
+    const { container } = render(
+      <HighlightedText text="hello" highlights={[{ start: 0, end: 5 }]} />,
+    );
+    const mark = container.querySelector('mark');
+    expect(mark).not.toBeNull();
+    expect(mark?.hasAttribute('data-field-id')).toBe(false);
+  });
 });

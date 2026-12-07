@@ -39,6 +39,8 @@ export function HighlightedText({ text, highlights, onFirstHighlight, animationK
             key={`${animationKey}-${seg.cpStart}`}
             className="highlight"
             ref={isFirst ? firstMarkRef : undefined}
+            // fieldId comes from catalog data at runtime — never a literal here
+            data-field-id={seg.fieldId}
           >
             {seg.text}
           </mark>
