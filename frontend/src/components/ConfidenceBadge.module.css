@@ -1,0 +1,16 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+}
+
+.high   { color: var(--color-conf-high);   }
+.medium { color: var(--color-conf-medium); }
+.low    { color: var(--color-conf-low);    }

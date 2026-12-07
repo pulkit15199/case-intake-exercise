@@ -1,0 +1,170 @@
+{
+  "document_id" : "D03",
+  "catalog_version" : "1.0",
+  "model" : "google/gemini-3.8-flash",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "45-year-old male",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "unknown"
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "value" : 45,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Age: 45",
+          "start" : 305,
+          "end" : 312
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "value" : "male",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Sex: Male",
+          "start" : 313,
+          "end" : 322
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "value" : "ibuprofen",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Ibuprofen 400 mg tablets",
+          "start" : 355,
+          "end" : 379
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "value" : 400,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Ibuprofen 400 mg tablets",
+          "start" : 355,
+          "end" : 379
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Ibuprofen 400 mg tablets",
+          "start" : 355,
+          "end" : 379
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "value" : "oral",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "one tablet by mouth",
+          "start" : 381,
+          "end" : 400
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "value" : "2026-04-03",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Treatment started: 03/04/2026",
+          "start" : 471,
+          "end" : 500
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "value" : [ "upper gastrointestinal bleed", "duodenal ulcer", "melaena", "syncope" ],
+        "confidence" : "medium",
+        "provenance" : [ {
+          "quote" : "passed black tarry stools and felt faint",
+          "start" : 567,
+          "end" : 607
+        }, {
+          "quote" : "upper gastrointestinal bleed from a duodenal ulcer",
+          "start" : 669,
+          "end" : 719
+        } ],
+        "note" : "Clinical terms coded from doctor's diagnosis (upper gastrointestinal bleed from duodenal ulcer) and presenting symptoms (melaena/tarry stools, faintness)."
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "value" : "2026-04-28",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "On 28/04/2026 the patient passed black tarry stools",
+          "start" : 541,
+          "end" : 592
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "value" : "recovered",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "OUTCOME\nRecovered",
+          "start" : 986,
+          "end" : 1003
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "value" : [ "hospitalization" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "was admitted for three nights",
+          "start" : 841,
+          "end" : 870
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "value" : "nurse",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Sarah Ellison, Advanced Nurse Practitioner",
+          "start" : 184,
+          "end" : 226
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "value" : "2026-05-15",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Report completed: 15/05/2026 (15 May 2026)",
+          "start" : 131,
+          "end" : 173
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "value" : "GB",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "United Kingdom",
+          "start" : 115,
+          "end" : 129
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "value" : [ ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "OTHER MEDICINES\nNone",
+          "start" : 873,
+          "end" : 893
+        } ]
+      }
+    }
+  } ]
+}

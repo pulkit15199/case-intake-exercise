@@ -1,0 +1,23 @@
+.line {
+  display: block;
+  height: 1em;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-border) 25%,
+    var(--color-surface-alt) 50%,
+    var(--color-border) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+.short  { width: 40%; }
+.medium { width: 65%; }
+.long   { width: 90%; }
+.full   { width: 100%; }

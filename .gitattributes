@@ -1,0 +1,4 @@
+documents/**   -text
+fixtures/**    -text
+out/**         -text
+*.sh           text eol=lf

@@ -1,0 +1,11 @@
+# Tasks (mirror of PLAN.md blocks 1-3; tick as you go)
+- [ ] 1 Scaffold backend, catalog + output records, loader (+tests)
+- [ ] 2 LanguageModel interface, Replay + Recording, Gemini client
+- [ ] 3 PromptBuilder + response schema from catalog
+- [ ] 4 ResponseParser + QuoteLocator (code points, checker-compatible norm) (+tests)
+- [ ] 5 FieldValidator + CaseAssembler + OutputWriter (+tests)
+- [ ] 6 PipelineRunner CLI, throttle/retry/resume
+- [ ] 7 Run 8 docs, tune prompt, commit out/ + fixtures/, replay.sh + determinism test
+- [ ] 8 REST controllers (+tests)
+- [ ] 9 React UI (layout, highlight, badges, controls, states) (+tests, tsc)
+- [ ] 10 README, NOTES.md, clean-clone check

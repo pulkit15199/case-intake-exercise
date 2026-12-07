@@ -1,0 +1,5 @@
+{
+  "catalog_version": "test-1.0",
+  "confidence_levels": ["high", "medium", "low"],
+  "sections": []
+}

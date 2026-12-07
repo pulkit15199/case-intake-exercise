@@ -1,0 +1,7 @@
+{
+  "document_id" : "D06",
+  "catalog_version" : "1.0",
+  "model" : "google/gemini-3.8-flash",
+  "flags" : [ "no_patient", "no_adverse_event", "product_quality_complaint_only" ],
+  "cases" : [ ]
+}

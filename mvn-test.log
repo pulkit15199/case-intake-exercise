@@ -1,0 +1,76 @@
+﻿[INFO] Scanning for projects...
+[INFO] Loaded 24779 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< com.casintake:case-intake >----------------------
+[INFO] Building case-intake 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ case-intake ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ case-intake ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 56 source files with javac [debug parameters release 21] to target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,18] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,45] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,29] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,31] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,33] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,34] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,58] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,21] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,45] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,16] invalid method declaration; return type required
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,57] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[186,12] unnamed classes are a preview feature and are disabled by default.
+  (use --enable-preview to enable unnamed classes)
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[364,1] class, interface, enum, or record expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[1,1] unnamed class should not have package declaration
+[INFO] 20 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.341 s
+[INFO] Finished at: 2026-12-07T01:28:49+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:compile (default-compile) on project case-intake: Compilation failure: Compilation failure: 
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,18] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[170,45] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,29] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,31] ';' expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,33] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,34] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[172,58] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,21] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[176,45] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,9] illegal start of type
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,16] invalid method declaration; return type required
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,43] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[178,57] <identifier> expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[186,12] unnamed classes are a preview feature and are disabled by default.
+[ERROR]   (use --enable-preview to enable unnamed classes)
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[364,1] class, interface, enum, or record expected
+[ERROR] /c:/Theragenx/case-intake-exercise/backend/src/main/java/com/casintake/pipeline/QuoteLocator.java:[1,1] unnamed class should not have package declaration
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
