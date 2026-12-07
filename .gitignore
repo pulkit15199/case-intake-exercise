@@ -16,3 +16,13 @@ scratch-live-out/
 scratch-out-backup/
 scratch-run1/
 out-snapshot/
+
+# Scratch artefacts and local log files
+*.log
+build.exit
+build.log
+build-only.bat
+scratch-pipeline.jar
+frontend/t*.txt
+frontend/test-*.txt
+frontend/readme-verify-test.txt

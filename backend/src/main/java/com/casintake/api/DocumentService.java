@@ -97,12 +97,23 @@ public class DocumentService {
     // ── helpers ───────────────────────────────────────────────────────────────
 
     /**
-     * Reads a file as UTF-8 bytes without any newline translation.
-     * {@code Files.readString()} calls the same path under the hood but
-     * documents the intent explicitly here.
+     * Reads a file as raw UTF-8 bytes with no newline translation.
+     *
+     * <p>{@code Files.readAllBytes} opens a binary {@code FileChannel}, so the
+     * byte sequence on disk is returned verbatim — {@code \r\n} stays {@code \r\n},
+     * {@code \n} stays {@code \n}.  The explicit {@code StandardCharsets.UTF_8}
+     * argument to {@code new String} ensures the charset is never guessed from
+     * the platform default.
+     *
+     * <p>Do <em>not</em> replace this with {@code Files.readString},
+     * {@code BufferedReader}, {@code InputStreamReader}, or any Spring resource
+     * helper: those may silently translate newlines on some JDK versions or
+     * platform configurations, breaking the Unicode code-point offsets that the
+     * checker uses to verify provenance.
      */
     static String readRaw(Path path) throws IOException {
-        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        byte[] bytes = Files.readAllBytes(path);
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 
     static String idFromPath(Path path) {
